@@ -811,6 +811,8 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         m_settings->registerSetting("LastHostname", "");
         m_settings->registerSetting("PinnedJavaPaths", "{}");
         m_settings->registerSetting("JvmArgs", "");
+        m_settings->registerSetting("UseOptimizedJvmArgs", true);
+        m_settings->registerSetting("GarbageCollectorPreset", "ZGC");
         m_settings->registerSetting("IgnoreJavaCompatibility", true);
         m_settings->registerSetting("IgnoreJavaWizard", false);
         auto defaultEnableAutoJava = m_settings->get("JavaPath").toString().isEmpty();

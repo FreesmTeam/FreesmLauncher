@@ -65,6 +65,7 @@ class JavaSettingsWidget : public QWidget {
     void onJavaBrowseMajor(int major);
     void onJavaDetectMajor(int major);
     void updateThresholds();
+    void updateLauncherArgs();
 
    private:
     void setupPinnedJavaRows();
@@ -74,4 +75,5 @@ class JavaSettingsWidget : public QWidget {
     Ui::JavaSettingsWidget* m_ui;
     unique_qobject_ptr<JavaCommon::TestCheck> m_checker;
     QMap<int, QLineEdit*> m_pinnedJavaEdits;
+    JavaChecker::Ptr m_versionChecker;
 };
