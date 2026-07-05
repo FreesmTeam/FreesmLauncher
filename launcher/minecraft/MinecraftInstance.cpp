@@ -673,15 +673,9 @@ QStringList MinecraftInstance::javaArguments(AuthSessionPtr session)
         }
     }
 
-    const auto presetString = m_settings->get("GarbageCollectorPreset");
-    auto preset = JavaPerformance::GarbageCollectorPreset::None;
-    if (presetString == "G1GC") {
-        preset = JavaPerformance::GarbageCollectorPreset::G1GC;
-    }
-    if (presetString == "ZGC") {
-        preset = JavaPerformance::GarbageCollectorPreset::ZGC;
-    }
-    args.append(JavaPerformance::getCompletePerformanceArgs(javaVersion, m_settings->get("UseOptimizedJavaPreset").toBool(), preset));
+    const auto presetString = m_settings->get("GarbageCollectorPreset").toString();
+    const auto preset = JavaPerformance::presetFromString(presetString);
+    args.append(JavaPerformance::getCompletePerformanceArgs(javaVersion, m_settings->get("UseOptimizedJvmArgs").toBool(), preset));
 
     if (javaVersion.isModular() && shouldApplyOnlineFixes())
         // allow reflective access to java.net - required by the skin fix

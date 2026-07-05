@@ -39,6 +39,7 @@
 #include <QMap>
 #include <QWidget>
 #include "JavaCommon.h"
+#include "java/JavaPerformance.h"
 
 class MinecraftInstance;
 class QLineEdit;
@@ -72,6 +73,7 @@ class JavaSettingsWidget : public QWidget {
     void warnAboutUnresolvablePinnedPaths() const;
 
     MinecraftInstance* m_instance;
+    JavaPerformance::GarbageCollectorPreset selectedPreset() const;
     Ui::JavaSettingsWidget* m_ui;
     unique_qobject_ptr<JavaCommon::TestCheck> m_checker;
     QMap<int, QLineEdit*> m_pinnedJavaEdits;
