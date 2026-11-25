@@ -27,8 +27,12 @@ on:
 permissions: { }
 
 jobs:
+  config:
+    uses: ./.github/workflows/config.yml
+
   build:
     name: Build (${{ matrix.artifact-name }})
+    needs: config
 
     environment: ${{ inputs.environment || '' }}
 
@@ -43,11 +47,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-26.04
+          - os: ${{ needs.config.outputs.ubuntu-build-lts }}
             artifact-name: Linux
             qt-version: 6.11.2
 
-          - os: ubuntu-26.04-arm
+          - os: ${{ needs.config.outputs.ubuntu-build-lts-arm }}
             artifact-name: Linux-aarch64
             qt-version: 6.11.2
 
