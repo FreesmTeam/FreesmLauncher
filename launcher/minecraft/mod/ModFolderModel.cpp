@@ -239,7 +239,8 @@ bool ModFolderModel::isValid()
 void ModFolderModel::onParseSucceeded(int ticket, QString mod_id)
 {
     auto iter = m_active_parse_tasks.constFind(ticket);
-    if (iter == m_active_parse_tasks.constEnd())
+    // Match ResourceFolderModel: do not insert a stale id via QMap::operator[].
+    if (iter == m_active_parse_tasks.constEnd() || !m_resources_index.contains(mod_id))
         return;
 
     int row = m_resources_index[mod_id];

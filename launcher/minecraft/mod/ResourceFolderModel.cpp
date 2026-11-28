@@ -870,8 +870,15 @@ void ResourceFolderModel::applyUpdates(QSet<QString>& current_set, QSet<QString>
         removed_set.subtract(new_set);
 
         QList<int> removed_rows;
-        for (auto& removed : removed_set)
-            removed_rows.append(m_resources_index[removed]);
+        for (auto& removed : removed_set) {
+            auto indexIt = m_resources_index.constFind(removed);
+            if (indexIt == m_resources_index.constEnd())
+                continue;
+            int row = indexIt.value();
+            if (row < 0 || row >= m_resources.size())
+                continue;
+            removed_rows.append(row);
+        }
 
         std::sort(removed_rows.begin(), removed_rows.end(), std::greater<int>());
 
