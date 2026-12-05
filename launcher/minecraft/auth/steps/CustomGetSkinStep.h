@@ -23,7 +23,7 @@
 #include <memory>
 
 #include "GetSkinStep.h"
-#include "net/Download.h"
+#include "net/Request.h"
 #include "net/NetJob.h"
 
 class CustomGetSkinStep : public GetSkinStep {
@@ -41,6 +41,6 @@ class CustomGetSkinStep : public GetSkinStep {
     void onPropertiesFetchDone(QByteArray* response);
 
    private:
-    Net::Download::Ptr m_request;
+    Net::Request::Ptr m_request;
     NetJob::Ptr m_task;
 };

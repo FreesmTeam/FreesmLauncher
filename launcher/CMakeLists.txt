@@ -117,8 +117,6 @@ set(NET_SOURCES
     net/DummySink.h
     net/FileSink.cpp
     net/FileSink.h
-    net/Head.cpp
-    net/Head.h
     net/HttpMetaCache.cpp
     net/HttpMetaCache.h
     net/MetaCacheSink.cpp

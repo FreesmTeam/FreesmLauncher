@@ -22,7 +22,6 @@
 
 #include "Application.h"
 #include "UrlUtils.h"
-#include "net/Download.h"
 
 CustomLoginDialog::CustomLoginDialog(QWidget* parent) : QDialog(parent), ui(new Ui::CustomLoginDialog)
 {
@@ -64,7 +63,7 @@ void CustomLoginDialog::accept()
     ui->progressBar->setVisible(true);
 
     // ignore response
-    m_requestTask = Net::Download::makeByteArray(m_loginUrl).first;
+    m_requestTask = Net::Request::makeByteArray(m_loginUrl).first;
     m_requestTask->setNetwork(APPLICATION->network());
 
     connect(m_requestTask.get(), &Task::finished, this, &CustomLoginDialog::onUrlResolving);

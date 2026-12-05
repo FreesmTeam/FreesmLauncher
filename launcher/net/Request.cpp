@@ -470,6 +470,11 @@ QString Request::errorString() const
     return m_reply ? m_reply->errorString() : "";
 }
 
+QList<QNetworkReply::RawHeaderPair> Request::getRawHeaders() const
+{
+    return m_reply ? m_reply->rawHeaderPairs() : QList<QNetworkReply::RawHeaderPair>{};
+}
+
 void Request::enableAutoRetry(bool enable)
 {
     if (enable) {

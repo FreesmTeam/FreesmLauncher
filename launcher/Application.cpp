@@ -1012,7 +1012,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         PixmapCache::setInstance(new PixmapCache(this));
 
         qInfo() << "<> Settings loaded.";
-    }
+
 
 #ifndef QT_NO_ACCESSIBILITY
     QAccessible::installFactory(groupViewAccessibleFactory);
@@ -1385,7 +1385,7 @@ bool Application::createSetupWizard()
         }
 
         if (fetchFlameAPIKey) {
-            setupWizard.addPage(new FlameAPIKeyWizardPage(m_setupWizard));
+            setupWizard.addPage(new FlameAPIKeyWizardPage(&setupWizard));
         }
 
         if (setupWizard.exec() != QDialog::Accepted) {

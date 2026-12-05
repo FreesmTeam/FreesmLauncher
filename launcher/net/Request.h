@@ -148,6 +148,7 @@ class Request : public Task {
     int replyStatusCode() const;
     QNetworkReply::NetworkError error() const;
     QString errorString() const;
+    QList<QNetworkReply::RawHeaderPair> getRawHeaders() const;
 
    private:
     auto handleRedirect() -> bool;
