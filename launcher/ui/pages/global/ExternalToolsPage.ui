@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>673</width>
-       <height>823</height>
+    <height>823</height>
    </rect>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
@@ -24,90 +24,43 @@
     <number>0</number>
    </property>
    <item>
-       <widget class="QScrollArea" name="scrollArea">
-           <property name="widgetResizable">
-               <bool>true</bool>
+    <widget class="QScrollArea" name="scrollArea">
+     <property name="widgetResizable">
+      <bool>true</bool>
      </property>
-           <widget class="QWidget" name="scrollAreaWidgetContents_2">
-               <property name="geometry">
-                   <rect>
-                       <x>0</x>
-                       <y>0</y>
-                       <width>669</width>
-                       <height>819</height>
-                   </rect>
-               </property>
-               <layout class="QVBoxLayout" name="verticalLayout_3">
+     <widget class="QWidget" name="scrollAreaWidgetContents_2">
+      <property name="geometry">
+       <rect>
+        <x>0</x>
+        <y>0</y>
+        <width>657</width>
+        <height>867</height>
+       </rect>
+      </property>
+      <layout class="QVBoxLayout" name="verticalLayout_3">
        <item>
-           <widget class="QGroupBox" name="editorsBox">
+        <widget class="QGroupBox" name="editorsBox">
          <property name="title">
-             <string>&amp;Editors</string>
+          <string>&amp;Editors</string>
          </property>
-               <layout class="QVBoxLayout" name="verticalLayout_2">
+         <layout class="QVBoxLayout" name="verticalLayout_2">
           <item>
-              <widget class="QLabel" name="label_3">
-                  <property name="text">
-                      <string>&amp;Text Editor</string>
-                  </property>
-                  <property name="buddy">
-                      <cstring>jsonEditorTextBox</cstring>
-                  </property>
-              </widget>
-          </item>
-                   <item>
-                       <layout class="QHBoxLayout" name="horizontalLayout">
-            <item>
-                <widget class="QLineEdit" name="jsonEditorTextBox"/>
-            </item>
-            <item>
-                <widget class="QPushButton" name="jsonEditorBrowseBtn">
-              <property name="text">
-               <string>Browse</string>
-              </property>
-             </widget>
-            </item>
-           </layout>
-          </item>
-          <item>
-              <widget class="QLabel" name="label_4">
+           <widget class="QLabel" name="label_3">
             <property name="text">
-                <string>Used to edit component JSON files.</string>
+             <string>&amp;Text Editor</string>
+            </property>
+            <property name="buddy">
+             <cstring>jsonEditorTextBox</cstring>
             </property>
            </widget>
           </item>
           <item>
-              <spacer name="verticalSpacer_7">
-                  <property name="orientation">
-                      <enum>Qt::Vertical</enum>
-                  </property>
-                  <property name="sizeType">
-                      <enum>QSizePolicy::Fixed</enum>
-            </property>
-                  <property name="sizeHint" stdset="0">
-                      <size>
-                          <width>0</width>
-                          <height>6</height>
-                      </size>
-                  </property>
-              </spacer>
-          </item>
-                   <item>
-                       <widget class="QLabel" name="mceditLabel">
-                           <property name="text">
-                               <string>&amp;MCEdit</string>
-                           </property>
-                           <property name="buddy">
-                               <cstring>mceditPathEdit</cstring>
-                           </property>
-                       </widget>
-                   </item>
-          <item>
-              <layout class="QHBoxLayout" name="horizontalLayout_6">
+           <layout class="QHBoxLayout" name="horizontalLayout">
             <item>
-                <widget class="QLineEdit" name="mceditPathEdit"/>
+             <widget class="QLineEdit" name="jsonEditorTextBox"/>
             </item>
             <item>
-                <widget class="QPushButton" name="mceditPathBtn">
+             <widget class="QPushButton" name="jsonEditorBrowseBtn">
               <property name="text">
                <string>Browse</string>
               </property>
@@ -116,24 +69,164 @@
            </layout>
           </item>
           <item>
-              <widget class="QPushButton" name="mceditCheckBtn">
-                  <property name="sizePolicy">
-                      <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
-                          <horstretch>0</horstretch>
-                          <verstretch>0</verstretch>
-                      </sizepolicy>
-                  </property>
+           <widget class="QLabel" name="label_4">
+            <property name="text">
+             <string>Used to edit component JSON files.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="verticalSpacer_7">
+            <property name="orientation">
+             <enum>Qt::Vertical</enum>
+            </property>
+            <property name="sizeType">
+             <enum>QSizePolicy::Fixed</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>0</width>
+              <height>6</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="profilersBox">
+         <property name="title">
+          <string>&amp;Profilers</string>
+         </property>
+         <layout class="QVBoxLayout" name="verticalLayout_4">
+          <item>
+           <widget class="QLabel" name="labelJsonEditor">
+            <property name="text">
+             <string>Profilers are accessible through the Launch dropdown menu.</string>
+            </property>
+            <property name="buddy">
+             <cstring>jsonEditorTextBox</cstring>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="verticalSpacer_9">
+            <property name="orientation">
+             <enum>Qt::Vertical</enum>
+            </property>
+            <property name="sizeType">
+             <enum>QSizePolicy::Fixed</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>0</width>
+              <height>6</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QLabel" name="label">
+            <property name="text">
+             <string>J&amp;Profiler</string>
+            </property>
+            <property name="buddy">
+             <cstring>jprofilerPathEdit</cstring>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_4">
+            <item>
+             <widget class="QLineEdit" name="jprofilerPathEdit"/>
+            </item>
+            <item>
+             <widget class="QPushButton" name="jprofilerPathBtn">
+              <property name="text">
+               <string>Browse</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <widget class="QPushButton" name="jprofilerCheckBtn">
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
             <property name="text">
              <string>Check</string>
             </property>
            </widget>
           </item>
           <item>
-              <widget class="QLabel" name="mceditLink">
+           <widget class="QLabel" name="jprofilerLink">
             <property name="text">
-                <string notr="true">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;a href=&quot;https://www.mcedit.net/&quot;&gt;MCEdit
-                    Website&lt;/a&gt; - Used as world editor in the instance Worlds menu.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;
-                </string>
+             <string notr="true">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;a href=&quot;https://www.ej-technologies.com/products/jprofiler/overview.html&quot;&gt;JProfiler Website&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="verticalSpacer_8">
+            <property name="orientation">
+             <enum>Qt::Vertical</enum>
+            </property>
+            <property name="sizeType">
+             <enum>QSizePolicy::Fixed</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>0</width>
+              <height>6</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QLabel" name="label_2">
+            <property name="text">
+             <string>&amp;VisualVM</string>
+            </property>
+            <property name="buddy">
+             <cstring>jvisualvmPathEdit</cstring>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_5">
+            <item>
+             <widget class="QLineEdit" name="jvisualvmPathEdit"/>
+            </item>
+            <item>
+             <widget class="QPushButton" name="jvisualvmPathBtn">
+              <property name="text">
+               <string>Browse</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <widget class="QPushButton" name="jvisualvmCheckBtn">
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
+            <property name="text">
+             <string>Check</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="jvisualvmLink">
+            <property name="text">
+             <string notr="true">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;a href=&quot;https://visualvm.github.io/&quot;&gt;VisualVM Website&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
            </widget>
           </item>
@@ -141,143 +234,93 @@
         </widget>
        </item>
        <item>
-           <widget class="QGroupBox" name="profilersBox">
+        <widget class="QGroupBox" name="worldToolsBox">
          <property name="title">
-             <string>&amp;Profilers</string>
+          <string>World Tools</string>
          </property>
-               <layout class="QVBoxLayout" name="verticalLayout_4">
+         <layout class="QVBoxLayout" name="verticalLayout_5">
           <item>
-              <widget class="QLabel" name="labelJsonEditor">
-                  <property name="text">
-                      <string>Profilers are accessible through the Launch dropdown menu.</string>
-                  </property>
-                  <property name="buddy">
-                      <cstring>jsonEditorTextBox</cstring>
-                  </property>
-              </widget>
+           <widget class="QLabel" name="worldToolsHint">
+            <property name="text">
+             <string>Custom tools launchable on worlds from the instance Worlds menu. Command supports the ${WORLD_PATH} placeholder.</string>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+           </widget>
           </item>
-                   <item>
-                       <spacer name="verticalSpacer_9">
-                           <property name="orientation">
-                               <enum>Qt::Vertical</enum>
-                           </property>
-                           <property name="sizeType">
-                               <enum>QSizePolicy::Fixed</enum>
-                           </property>
-                           <property name="sizeHint" stdset="0">
-                               <size>
-                                   <width>0</width>
-                                   <height>6</height>
-                               </size>
-                           </property>
-                       </spacer>
-                   </item>
-                   <item>
-                       <widget class="QLabel" name="label">
-                           <property name="text">
-                               <string>J&amp;Profiler</string>
-                           </property>
-                           <property name="buddy">
-                               <cstring>jprofilerPathEdit</cstring>
-                           </property>
-                       </widget>
-                   </item>
-                   <item>
-                       <layout class="QHBoxLayout" name="horizontalLayout_4">
-                           <item>
-                               <widget class="QLineEdit" name="jprofilerPathEdit"/>
-            </item>
+          <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_7">
             <item>
-                <widget class="QPushButton" name="jprofilerPathBtn">
+             <widget class="QPushButton" name="worldToolAddBtn">
               <property name="text">
-               <string>Browse</string>
+               <string>&amp;Add</string>
               </property>
              </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="worldToolRemoveBtn">
+              <property name="text">
+               <string>&amp;Remove</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="horizontalSpacer">
+              <property name="orientation">
+               <enum>Qt::Horizontal</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>40</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
             </item>
            </layout>
           </item>
           <item>
-              <widget class="QPushButton" name="jprofilerCheckBtn">
-                  <property name="sizePolicy">
-                      <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
-                          <horstretch>0</horstretch>
-                          <verstretch>0</verstretch>
-                      </sizepolicy>
-                  </property>
-            <property name="text">
-             <string>Check</string>
+           <widget class="QTreeWidget" name="worldToolTree">
+            <property name="minimumSize">
+             <size>
+              <width>0</width>
+              <height>120</height>
+             </size>
             </property>
-           </widget>
-          </item>
-          <item>
-              <widget class="QLabel" name="jprofilerLink">
-            <property name="text">
-                <string notr="true">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;a href=&quot;https://www.ej-technologies.com/products/jprofiler/overview.html&quot;&gt;JProfiler
-                    Website&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;
-                </string>
+            <property name="alternatingRowColors">
+             <bool>true</bool>
             </property>
-           </widget>
-          </item>
-                   <item>
-                       <spacer name="verticalSpacer_8">
-                           <property name="orientation">
-                               <enum>Qt::Vertical</enum>
-                           </property>
-                           <property name="sizeType">
-                               <enum>QSizePolicy::Fixed</enum>
-                           </property>
-                           <property name="sizeHint" stdset="0">
-                               <size>
-                                   <width>0</width>
-                                   <height>6</height>
-                               </size>
-                           </property>
-                       </spacer>
-          </item>
-                   <item>
-                       <widget class="QLabel" name="label_2">
-            <property name="text">
-                <string>&amp;VisualVM</string>
+            <property name="selectionMode">
+             <enum>QAbstractItemView::ExtendedSelection</enum>
             </property>
-            <property name="buddy">
-                <cstring>jvisualvmPathEdit</cstring>
+            <property name="rootIsDecorated">
+             <bool>false</bool>
             </property>
-           </widget>
-          </item>
-                   <item>
-                       <layout class="QHBoxLayout" name="horizontalLayout_5">
-                           <item>
-                               <widget class="QLineEdit" name="jvisualvmPathEdit"/>
-                           </item>
-                           <item>
-                               <widget class="QPushButton" name="jvisualvmPathBtn">
-                                   <property name="text">
-                                       <string>Browse</string>
-                                   </property>
-                               </widget>
-                           </item>
-                       </layout>
-                   </item>
-                   <item>
-                       <widget class="QPushButton" name="jvisualvmCheckBtn">
-                           <property name="sizePolicy">
-                               <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
-                                   <horstretch>0</horstretch>
-                                   <verstretch>0</verstretch>
-                               </sizepolicy>
-                           </property>
-                           <property name="text">
-                               <string>Check</string>
-                           </property>
-                       </widget>
-                   </item>
-                   <item>
-                       <widget class="QLabel" name="jvisualvmLink">
-                           <property name="text">
-                               <string notr="true">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;a href=&quot;https://visualvm.github.io/&quot;&gt;VisualVM
-                                   Website&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;
-                               </string>
+            <property name="itemsExpandable">
+             <bool>false</bool>
             </property>
+            <property name="animated">
+             <bool>true</bool>
+            </property>
+            <property name="expandsOnDoubleClick">
+             <bool>false</bool>
+            </property>
+            <column>
+             <property name="text">
+              <string>Name</string>
+             </property>
+            </column>
+            <column>
+             <property name="text">
+              <string>Command</string>
+             </property>
+            </column>
+            <column>
+             <property name="text">
+              <string notr="true"/>
+             </property>
+            </column>
            </widget>
           </item>
          </layout>
@@ -290,8 +333,8 @@
          </property>
          <property name="sizeHint" stdset="0">
           <size>
-              <width>0</width>
-              <height>0</height>
+           <width>0</width>
+           <height>0</height>
           </size>
          </property>
         </spacer>
