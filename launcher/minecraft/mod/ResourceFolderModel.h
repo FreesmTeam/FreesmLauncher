@@ -259,7 +259,7 @@ class ResourceFolderModel : public QAbstractListModel {
     QStringList m_columnNamesTranslated = {
         "", tr("Name"), tr("Version"), tr("Last Modified"), tr("Provider"), tr("Size"), tr("File Name")
     };
-    QList<QHeaderView::ResizeMode> m_columnResizeModes = { QHeaderView::Fixed,       QHeaderView::Stretch,
+    QList<QHeaderView::ResizeMode> m_columnResizeModes = { QHeaderView::ResizeToContents,       QHeaderView::Stretch,
                                                            QHeaderView::Interactive, QHeaderView::Interactive,
                                                            QHeaderView::Interactive, QHeaderView::Interactive,
                                                            QHeaderView::Interactive };

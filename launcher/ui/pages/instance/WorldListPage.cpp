@@ -140,7 +140,6 @@ WorldListPage::WorldListPage(MinecraftInstance* inst, WorldList* worlds, QWidget
     auto* head = m_ui->worldTreeView->header();
     head->setSectionResizeMode(0, QHeaderView::Stretch);
     head->setSectionResizeMode(1, QHeaderView::ResizeToContents);
-    head->setSectionResizeMode(4, QHeaderView::ResizeToContents);
 
     connect(m_ui->worldTreeView->selectionModel(), &QItemSelectionModel::selectionChanged, this, &WorldListPage::worldChanged);
     connect(proxy, &QAbstractItemModel::rowsRemoved, this, &WorldListPage::worldChanged);
