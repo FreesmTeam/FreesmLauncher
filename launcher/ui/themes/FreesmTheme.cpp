@@ -118,7 +118,7 @@ QString FreesmTheme::appStyleSheet()
            "rgba(255, 255, 255, 18);}QListView::item:selected {border-radius: 5px;outline: 0;background-color: rgba(255, 255, 255, "
            "13);border-color: rgba(255, 255, 255, 0);}QTreeView {background-color: transparent;color: #ffffff;outline: "
            "0;selection-background-color: rgba(255, 255, 255, 100);}QTreeView::indicator, QTreeView::icon {margin: 6px;}QTreeView::item "
-           "{color: #ffffff;min-width: 60px;padding: 5px 4px;background-color: transparent;outline: 0;}QTreeView::item:hover, "
+           "{color: #ffffff;min-width: 32px;padding: 5px 4px;background-color: transparent;outline: 0;}QTreeView::item:hover, "
            "QTreeView::item:focus {background-color: rgba(255, 255, 255, 8);outline: 0;}QTreeView::item:selected {color: "
            "#ffffff;background-color: transparent;outline: 0;}QTreeView::item:selected:active {background-color: rgba(255, 255, 255, "
            "10);outline: 0;}QTreeView::branch:has-children:closed {image: "

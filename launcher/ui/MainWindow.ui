@@ -97,9 +97,6 @@
    <property name="windowTitle">
     <string>Instance Toolbar</string>
    </property>
-   <property name="allowedAreas">
-    <set>Qt::ToolBarArea::LeftToolBarArea|Qt::ToolBarArea::RightToolBarArea</set>
-   </property>
    <property name="iconSize">
     <size>
      <width>16</width>
@@ -138,7 +135,7 @@
      <x>0</x>
      <y>0</y>
      <width>800</width>
-     <height>24</height>
+     <height>30</height>
     </rect>
    </property>
    <widget class="QMenu" name="fileMenu">
@@ -195,18 +192,19 @@
      <bool>true</bool>
     </property>
     <addaction name="actionViewLauncherRootFolder"/>
+    <addaction name="actionViewLogsFolder"/>
     <addaction name="separator"/>
     <addaction name="actionViewInstanceFolder"/>
+    <addaction name="actionViewTemplateFolder"/>
+    <addaction name="actionViewIconsFolder"/>
     <addaction name="actionViewCentralModsFolder"/>
     <addaction name="actionViewSkinsFolder"/>
     <addaction name="actionViewJavaFolder"/>
+
     <addaction name="separator"/>
-    <addaction name="actionViewIconThemeFolder"/>
     <addaction name="actionViewWidgetThemeFolder"/>
+    <addaction name="actionViewIconThemeFolder"/>
     <addaction name="actionViewCatPackFolder"/>
-    <addaction name="actionViewIconsFolder"/>
-    <addaction name="separator"/>
-    <addaction name="actionViewLogsFolder"/>
    </widget>
    <widget class="QMenu" name="accountsMenu">
     <property name="title">
@@ -222,7 +220,7 @@
     </property>
     <addaction name="actionClearMetadata"/>
     <addaction name="actionReportBug"/>
-       <addaction name="actionViewLog"/>
+    <addaction name="actionViewLog"/>
     <addaction name="actionAddToPATH"/>
     <addaction name="separator"/>
     <addaction name="actionTELEGRAM"/>
@@ -246,7 +244,7 @@
     <iconset theme="news"/>
    </property>
    <property name="text">
-       <string>More News...</string>
+    <string>More News...</string>
    </property>
    <property name="toolTip">
     <string>Open the development blog to read more news about %1.</string>
@@ -327,6 +325,14 @@
    </property>
    <property name="menuRole">
     <enum>QAction::MenuRole::PreferencesRole</enum>
+   </property>
+  </action>
+  <action name="actionManageSkins">
+   <property name="icon">
+    <iconset theme="settings"/>
+   </property>
+   <property name="text">
+    <string>Manage &amp;Skins...</string>
    </property>
   </action>
   <action name="actionManageAccounts">
@@ -491,7 +497,7 @@
     <string>Create Shortcut</string>
    </property>
    <property name="toolTip">
-       <string>Creates a shortcut on a selected folder to launch the selected instance.</string>
+    <string>Creates a shortcut on a selected folder to launch the selected instance.</string>
    </property>
   </action>
   <action name="actionNoAccountsAdded">
@@ -535,7 +541,7 @@
     <iconset theme="viewfolder"/>
    </property>
    <property name="text">
-    <string>&amp;Instances</string>
+    <string>I&amp;nstances</string>
    </property>
    <property name="toolTip">
     <string>Open the instances folder in a file browser.</string>
@@ -546,7 +552,7 @@
     <iconset theme="viewfolder"/>
    </property>
    <property name="text">
-    <string>Launcher &amp;Root</string>
+    <string>Launcher &amp;Data</string>
    </property>
    <property name="toolTip">
     <string>Open the launcher's root folder in a file browser.</string>
@@ -557,10 +563,10 @@
     <iconset theme="centralmods"/>
    </property>
    <property name="text">
-    <string>&amp;Central Mods</string>
+    <string>&amp;Mods (Quick Access)</string>
    </property>
    <property name="toolTip">
-    <string>Open the central mods folder in a file browser.</string>
+    <string>Open the mods folder in a file browser.</string>
    </property>
   </action>
   <action name="actionViewSkinsFolder">
@@ -579,7 +585,7 @@
     <iconset theme="viewfolder"/>
    </property>
    <property name="text">
-    <string>Instance Icons</string>
+    <string>Instance &amp;Icons</string>
    </property>
    <property name="toolTip">
     <string>Open the instance icons folder in a file browser.</string>
@@ -590,7 +596,7 @@
     <iconset theme="viewfolder"/>
    </property>
    <property name="text">
-    <string>Logs</string>
+    <string>Launcher &amp;Logs</string>
    </property>
    <property name="toolTip">
     <string>Open the logs folder in a file browser.</string>
@@ -670,17 +676,15 @@
     <string>Clear cached metadata</string>
    </property>
   </action>
-     <action name="actionViewLog">
-         <property name="icon">
-             <iconset theme="log">
-                 <normaloff>.</normaloff>.
-             </iconset>
-         </property>
-         <property name="text">
-             <string>View logs</string>
-         </property>
-         <property name="toolTip">
-             <string>View current and previous launcher logs</string>
+  <action name="actionViewLog">
+   <property name="icon">
+    <iconset theme="log"/>
+   </property>
+   <property name="text">
+    <string>View logs</string>
+   </property>
+   <property name="toolTip">
+    <string>View current and previous launcher logs</string>
    </property>
   </action>
   <action name="actionAddToPATH">
@@ -729,7 +733,7 @@
     <iconset theme="help"/>
    </property>
    <property name="text">
-       <string>%1 &amp;Wiki</string>
+    <string>%1 &amp;Wiki</string>
    </property>
    <property name="toolTip">
     <string>Open the %1 wiki</string>
@@ -751,7 +755,7 @@
     <iconset theme="viewfolder"/>
    </property>
    <property name="text">
-    <string>I&amp;con Theme</string>
+    <string>I&amp;con Themes</string>
    </property>
    <property name="toolTip">
     <string>Open the icon theme folder in a file browser.</string>
@@ -762,7 +766,7 @@
     <iconset theme="viewfolder"/>
    </property>
    <property name="text">
-    <string>Cat Packs</string>
+    <string>&amp;Cat Packs</string>
    </property>
    <property name="toolTip">
     <string>Open the cat packs folder in a file browser.</string>
@@ -773,10 +777,21 @@
     <iconset theme="viewfolder"/>
    </property>
    <property name="text">
-    <string>Java</string>
+    <string>&amp;Auto Downloaded Java</string>
    </property>
    <property name="toolTip">
     <string>Open the Java folder in a file browser. Only available if the built-in Java downloader is used.</string>
+   </property>
+  </action>
+  <action name="actionViewTemplateFolder">
+   <property name="icon">
+    <iconset theme="viewfolder"/>
+   </property>
+   <property name="text">
+    <string>Instance &amp;Template</string>
+   </property>
+   <property name="toolTip">
+    <string>Open the template folder in a file browser.</string>
    </property>
   </action>
  </widget>
