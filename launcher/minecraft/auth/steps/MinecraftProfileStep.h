@@ -2,7 +2,7 @@
 #include <QObject>
 
 #include "minecraft/auth/AuthStep.h"
-#include "net/Download.h"
+#include "net/Request.h"
 #include "net/NetJob.h"
 
 class MinecraftProfileStep : public AuthStep {
@@ -21,6 +21,6 @@ class MinecraftProfileStep : public AuthStep {
 
    protected:
     QUrl m_profileUrl;
-    Net::Download::Ptr m_request;
+    Net::Request::Ptr m_request;
     NetJob::Ptr m_task;
 };

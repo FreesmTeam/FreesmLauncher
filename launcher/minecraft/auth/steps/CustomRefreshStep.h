@@ -25,7 +25,7 @@
 
 #include "minecraft/auth/AuthStep.h"
 #include "net/NetJob.h"
-#include "net/Upload.h"
+#include "net/Request.h"
 
 class CustomRefreshStep : public AuthStep {
     Q_OBJECT
@@ -45,6 +45,6 @@ class CustomRefreshStep : public AuthStep {
     virtual void onRequestDone(const QByteArray* response);
 
    private:
-    Net::Upload::Ptr m_request;
+    Net::Request::Ptr m_request;
     NetJob::Ptr m_task;
 };

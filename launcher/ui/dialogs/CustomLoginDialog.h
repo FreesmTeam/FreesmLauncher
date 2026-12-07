@@ -18,7 +18,7 @@
 #include <QDialog>
 
 #include "minecraft/auth/MinecraftAccount.h"
-#include "net/Download.h"
+#include "net/Request.h"
 #include "tasks/Task.h"
 
 namespace Ui {
@@ -62,7 +62,7 @@ class CustomLoginDialog : public QDialog {
     Ui::CustomLoginDialog* ui;
     MinecraftAccountPtr m_account;
     Task::Ptr m_loginTask;
-    Net::Download::Ptr m_requestTask;
+    Net::Request::Ptr m_requestTask;
     QUrl m_loginUrl;
     QUrl m_resolvedUrl;
 };
