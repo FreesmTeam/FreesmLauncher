@@ -1,6 +1,6 @@
 <div align="center">
 
-<img width="160" height="160" align="center" src="./favicon.webp" alt="Favicon">
+<img width="160" height="160" align="center" src="./assets/favicon.webp" alt="Favicon">
 
 <h1>
 <a style="color:#f5c2e7" href="https://freesmlauncher.org/">Freesm Launcher</a>
