@@ -702,13 +702,12 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         // Date
         QDate now = QDate::currentDate();
 
-        bool isWinter = now.month() >= 12 || now.month() <= 2;
 
         // Theming
         m_settings->registerSetting("IconTheme", QString("fluent_dark"));
         m_settings->registerSetting("ApplicationTheme", QString("freesm"));
         m_settings->registerSetting("BackgroundCat", QString("typescript"));
-        m_settings->registerSetting("Snow", isWinter);
+        m_settings->registerSetting("Snow", false);
 
         // Remembered state
         m_settings->registerSetting("LastUsedGroupForNewInstance", QString());
