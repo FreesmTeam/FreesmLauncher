@@ -28,12 +28,22 @@
 
 #include "ScreenshotsWatcher.h"
 
-ScreenshotsWatcher::ScreenshotsWatcher(const QString& path) : m_watcher(QStringList{ path })
+ScreenshotsWatcher::ScreenshotsWatcher(const QString& path)
 {
+    if (!FS::ensureFolderPathExists(path)) {
+        qWarning() << "Could not create directory:" << path;
+    }
+    if (!m_watcher.addPath(path)) {
+        qWarning() << "Could not add path to watcher:" << path;
+        return;
+    }
+
     m_retryTimer.setSingleShot(true);
     connect(&m_retryTimer, &QTimer::timeout, this, &ScreenshotsWatcher::tryCopy);
     connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, &ScreenshotsWatcher::dirUpdated);
     connect(&m_futureWatcher, &QFutureWatcher<LoadResult>::finished, this, &ScreenshotsWatcher::onTryFinished);
+
+    qDebug() << "Started watching:" << path;
 }
 
 void ScreenshotsWatcher::dirUpdated(const QString& path)

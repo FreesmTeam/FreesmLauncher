@@ -81,12 +81,12 @@
 
 #include "icons/IconList.h"
 
+#include "mod/DataPackFolderModel.h"
 #include "mod/Mod.h"
 #include "mod/ModFolderModel.h"
 #include "mod/ResourcePackFolderModel.h"
 #include "mod/ShaderPackFolderModel.h"
 #include "mod/TexturePackFolderModel.h"
-#include "mod/DataPackFolderModel.h"
 
 #include "WorldList.h"
 
@@ -1423,7 +1423,6 @@ void MinecraftInstance::updateScreenshotsWatcherState(bool running)
         if (!m_screenshots_watcher) {
             const QString path = FS::PathCombine(gameRoot(), "screenshots");
             m_screenshots_watcher = std::make_unique<ScreenshotsWatcher>(path);
-            qDebug() << "Started watching" << path;
         }
     } else {
         m_screenshots_watcher.reset();
