@@ -699,10 +699,6 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         handleConfigMigration();
         m_settings.reset(new INISettingsObject(BuildConfig.LAUNCHER_CONFIGFILE));
 
-        // Date
-        QDate now = QDate::currentDate();
-
-
         // Theming
         m_settings->registerSetting("IconTheme", QString("fluent_dark"));
         m_settings->registerSetting("ApplicationTheme", QString("freesm"));
