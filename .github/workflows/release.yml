@@ -44,6 +44,8 @@ jobs:
       - name: Package artifacts properly
         run: |
           mv ${{ github.workspace }}/FreesmLauncher-source FreesmLauncher-${{ env.VERSION }}
+          mv FreesmLauncher-Linux-Qt6-*/FreesmLauncher.tar.gz FreesmLauncher-Linux-Qt6-${{ env.VERSION }}.tar.gz
+          mv FreesmLauncher-Linux-aarch64-Qt6-*/FreesmLauncher.tar.gz FreesmLauncher-Linux-aarch64-Qt6-${{ env.VERSION }}.tar.gz
           mv FreesmLauncher-Linux-Qt6-Portable*/FreesmLauncher-portable.tar.gz FreesmLauncher-Linux-Qt6-Portable-${{ env.VERSION }}.tar.gz
           mv FreesmLauncher-Linux-aarch64-Qt6-Portable*/FreesmLauncher-portable.tar.gz FreesmLauncher-Linux-aarch64-Qt6-Portable-${{ env.VERSION }}.tar.gz
           mv FreesmLauncher-*.AppImage/FreesmLauncher-*-x86_64.AppImage FreesmLauncher-Linux-x86_64.AppImage
@@ -96,6 +98,8 @@ jobs:
             FreesmLauncher-Linux-x86_64.AppImage.zsync
             FreesmLauncher-Linux-aarch64.AppImage
             FreesmLauncher-Linux-aarch64.AppImage.zsync
+            FreesmLauncher-Linux-Qt6-${{ env.VERSION }}.tar.gz
+            FreesmLauncher-Linux-aarch64-Qt6-${{ env.VERSION }}.tar.gz
             FreesmLauncher-Linux-Qt6-Portable-${{ env.VERSION }}.tar.gz
             FreesmLauncher-Linux-aarch64-Qt6-Portable-${{ env.VERSION }}.tar.gz
             FreesmLauncher-Windows-MinGW-w64-${{ env.VERSION }}.zip
