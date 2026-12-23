@@ -65,6 +65,7 @@ CustomPage::CustomPage(NewInstanceDialog* dialog, QWidget* parent) : QWidget(par
     connect(m_ui->fabricFilter, &QRadioButton::toggled, this, &CustomPage::loaderFilterChanged);
     connect(m_ui->quiltFilter, &QRadioButton::toggled, this, &CustomPage::loaderFilterChanged);
     connect(m_ui->liteLoaderFilter, &QRadioButton::toggled, this, &CustomPage::loaderFilterChanged);
+    connect(m_ui->cleanroomFilter, &QRadioButton::toggled, this, &CustomPage::loaderFilterChanged);
     connect(m_ui->loaderRefreshBtn, &QPushButton::clicked, this, &CustomPage::loaderRefresh);
 }
 
@@ -156,6 +157,9 @@ void CustomPage::loaderFilterChanged()
     } else if (m_ui->liteLoaderFilter->isChecked()) {
         m_ui->loaderVersionList->setExactFilter(BaseVersionList::ParentVersionRole, minecraftVersion);
         m_selectedLoader = "com.mumfrey.liteloader";
+    } else if (m_ui->cleanroomFilter->isChecked()) {
+        m_ui->loaderVersionList->setExactFilter(BaseVersionList::ParentVersionRole, minecraftVersion);
+        m_selectedLoader = "com.cleanroommc.cleanroom";
     }
 
     auto vlist = APPLICATION->metadataIndex()->get(m_selectedLoader);
@@ -210,6 +214,9 @@ QString CustomPage::selectedLoaderName() const
     }
     if (m_ui->liteLoaderFilter->isChecked()) {
         return m_ui->liteLoaderFilter->text();
+    }
+    if (m_ui->cleanroomFilter->isChecked()) {
+        return m_ui->cleanroomFilter->text();
     }
     return QString();
 }
