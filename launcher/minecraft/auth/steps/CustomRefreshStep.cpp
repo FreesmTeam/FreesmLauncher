@@ -38,7 +38,7 @@ void CustomRefreshStep::perform()
     const QUrl url(m_data->authUrl + m_data->refreshUrl);
     const QJsonDocument body(fillRequest());
 
-    auto [request, response] = Net::Upload::makeByteArray(url, body.toJson());
+    auto [request, response] = Net::Request::makeByteArray(url, body.toJson());
     m_request = std::move(request);
 
     m_request->addHeaderProxy(std::make_unique<Net::RawHeaderProxy>(

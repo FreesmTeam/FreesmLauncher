@@ -118,7 +118,7 @@ QString FreesmTheme::appStyleSheet()
            "rgba(255, 255, 255, 18);}QListView::item:selected {border-radius: 5px;outline: 0;background-color: rgba(255, 255, 255, "
            "13);border-color: rgba(255, 255, 255, 0);}QTreeView {background-color: transparent;color: #ffffff;outline: "
            "0;selection-background-color: rgba(255, 255, 255, 100);}QTreeView::indicator, QTreeView::icon {margin: 6px;}QTreeView::item "
-           "{color: #ffffff;min-width: 60px;padding: 5px 4px;background-color: transparent;outline: 0;}QTreeView::item:hover, "
+           "{color: #ffffff;min-width: 32px;padding: 5px 4px;background-color: transparent;outline: 0;}QTreeView::item:hover, "
            "QTreeView::item:focus {background-color: rgba(255, 255, 255, 8);outline: 0;}QTreeView::item:selected {color: "
            "#ffffff;background-color: transparent;outline: 0;}QTreeView::item:selected:active {background-color: rgba(255, 255, 255, "
            "10);outline: 0;}QTreeView::branch:has-children:closed {image: "
@@ -276,7 +276,8 @@ QString FreesmTheme::appStyleSheet()
            "QToolButton {padding: 6px;}QDialog QListView::icon, QDialog QListView::text {left: 0px;}InstanceView {padding: "
            "5px;background-color: rgba(0,0,0,30%);}#mainToolBar {background: rgba(0,0,0,0%);}#instanceToolBar {background: "
            "rgba(0,0,0,40%);}#mainToolBar QToolButton {padding: 5px;}#mainToolBar QToolButton[popupMode=\"2\"] {padding-right: "
-           "20px;}#statusBar, #newsToolBar {background: rgba(0,0,0,50%);}#statusBar QLabel {padding: 20px;padding-top: 0px;padding-bottom: "
+           "20px;}#statusBar, #newsToolBar {background: rgba(0,0,0,50%);}#statusBar {min-height: 35px;}"
+           "#statusBar QLabel {padding: 20px;padding-top: 0px;padding-bottom: "
            "15px;}QSizeGrip {height: 0px;width: 0px;}QToolTip {border: 1px solid #181825;color: white;padding: 2px;border-radius: "
            "3px;background: #181825;}QListView {padding: 5px;}";
 }

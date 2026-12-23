@@ -40,7 +40,7 @@
 #include "minecraft/auth/AuthStep.h"
 #include "minecraft/auth/OAuth2ServerInfo.h"
 #include "net/NetJob.h"
-#include "net/Upload.h"
+#include "net/Request.h"
 
 class OAuth2DeviceAuthStep : public AuthStep {
     Q_OBJECT
@@ -67,7 +67,7 @@ class OAuth2DeviceAuthStep : public AuthStep {
     void authenticationFinished(QByteArray* response);
 
     OAuth2ServerInfo m_info;
-    Net::Upload::Ptr m_request;
+    Net::Request::Ptr m_request;
     NetJob::Ptr m_task;
     QString m_device_code;
     QTimer m_pool_timer;

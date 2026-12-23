@@ -1,18 +1,11 @@
 name: Suggestion
 description: Make a suggestion
-labels: [ "type: enhancement", "status: needs triage" ]
+labels: ["type: enhancement", "status: needs triage"]
 body:
 - type: markdown
   attributes:
     value: |
       ### Use this form to suggest a feature for Freesm Launcher.
-- type: input
-  attributes:
-    label: Role
-    description: In what way do you use Freesm Launcher that needs this feature?
-    placeholder: I play modded Minecraft.
-  validations:
-    required: true
 - type: input
   attributes:
     label: Suggestion

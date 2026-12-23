@@ -165,8 +165,9 @@ class Task : public QObject, public QRunnable {
     //! used by external code to ask the task to abort
     virtual bool abort()
     {
-        if (canAbort() && isRunning())
+        if (canAbort() && isRunning()) {
             emitAborted();
+        }
         return canAbort();
     }
 
@@ -176,7 +177,10 @@ class Task : public QObject, public QRunnable {
         emit abortStatusChanged(can_abort);
     }
 
-    void setAbortButtonText(QString text) { emit abortButtonTextChanged(text); }
+    void setAbortButtonText(QString text)
+    {
+        emit abortButtonTextChanged(text);
+    }
 
    protected:
     //! The task subclass must implement this method. This method is called to start to run the task.

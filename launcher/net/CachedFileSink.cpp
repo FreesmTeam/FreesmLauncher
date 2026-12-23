@@ -3,7 +3,7 @@
 
 #include <QFile>
 #include <QFileInfo>
-#include <QSaveFile>
+#include <expected>
 #include <utility>
 
 #include "FileSystem.h"
@@ -32,7 +32,7 @@ void CachedFileSink::invalidate()
     m_entry->setRemoteChangedTimestamp({});
 }
 
-CachedFileSink::CopyResult CachedFileSink::copyToTarget()
+auto CachedFileSink::copyToTarget() -> Result<CopyResult>
 {
     QFile input(m_filename);
     if (!input.open(QIODevice::ReadOnly)) {
@@ -40,40 +40,32 @@ CachedFileSink::CopyResult CachedFileSink::copyToTarget()
     }
 
     QCryptographicHash hash(m_checksum.algorithm);
-    hash.addData(&input);
-    if (hash.result() != m_checksum.value) {
+    if (!hash.addData(&input) || hash.result() != m_checksum.value) {
         return CopyResult::InvalidCache;
     }
 
     if (!FS::ensureFilePathExists(m_targetPath)) {
-        m_fail_reason = QObject::tr("Could not create the parent directory for %1.").arg(m_targetPath);
-        return CopyResult::Failed;
+        return std::unexpected(QObject::tr("Could not create the parent directory for %1.").arg(m_targetPath));
     }
 
     if (!input.copy(m_targetPath)) {
-        m_fail_reason = QObject::tr("Could not write %1: %2").arg(m_targetPath, input.errorString());
-        return CopyResult::Failed;
+        return std::unexpected(QObject::tr("Could not write %1: %2").arg(m_targetPath, input.errorString()));
     }
 
     return CopyResult::Succeeded;
 }
 
-Task::State CachedFileSink::initCache(QNetworkRequest& request)
+auto CachedFileSink::initCache(QNetworkRequest& request) -> InitResult
 {
     if (m_checksum.value.isEmpty() || m_checksum.value.size() != QCryptographicHash::hashLength(m_checksum.algorithm)) {
-        m_fail_reason = QObject::tr("Invalid expected checksum for %1.").arg(m_targetPath);
-        return Task::State::Failed;
+        return std::unexpected(QObject::tr("Invalid expected checksum for %1.").arg(m_targetPath));
     }
     if (!m_entry->isStale()) {
-        switch (copyToTarget()) {
-            case CopyResult::Succeeded:
-                return Task::State::Succeeded;
-            case CopyResult::Failed:
-                return Task::State::Failed;
-            case CopyResult::InvalidCache:
-                invalidate();
-                break;
+        TRY_INTO(const auto copied, copyToTarget())
+        if (copied == CopyResult::Succeeded) {
+            return InitType::CacheHit;
         }
+        invalidate();
     } else if ((!m_entry->getETag().isEmpty() || !m_entry->getRemoteChangedTimestamp().isEmpty()) && !validFile(m_filename)) {
         // A 304 must never preserve a corrupt file just because its HTTP metadata is still present.
         invalidate();
@@ -81,19 +73,15 @@ Task::State CachedFileSink::initCache(QNetworkRequest& request)
     return MetaCacheSink::initCache(request);
 }
 
-Task::State CachedFileSink::finalizeCache(QNetworkReply& reply)
+auto CachedFileSink::finalizeCache(QNetworkReply& reply) -> Result<>
 {
-    const auto result = MetaCacheSink::finalizeCache(reply);
-    if (result != Task::State::Succeeded)
-        return result;
-    const auto copied = copyToTarget();
-    if (copied == CopyResult::Succeeded)
-        return Task::State::Succeeded;
+    TRY(MetaCacheSink::finalizeCache(reply))
+    TRY_INTO(const auto copied, copyToTarget())
     if (copied == CopyResult::InvalidCache) {
         invalidate();
-        m_fail_reason = QObject::tr("Cached file failed checksum validation for %1.").arg(m_targetPath);
+        return std::unexpected(QObject::tr("Cached file failed checksum validation for %1.").arg(m_targetPath));
     }
-    return Task::State::Failed;
+    return {};
 }
 
 bool CachedFileSink::hasLocalData()

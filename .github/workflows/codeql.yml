@@ -6,11 +6,11 @@ concurrency:
 
 on:
   merge_group:
-    types: [ checks_requested ]
+    types: [checks_requested]
   pull_request:
   workflow_dispatch:
 
-permissions: { }
+permissions: {}
 
 jobs:
   CodeQL:
@@ -22,7 +22,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           submodules: "true"
 
@@ -37,7 +37,7 @@ jobs:
         uses: ./.github/actions/setup-dependencies
         with:
           build-type: Debug
-          qt-version: 6.8.1
+          qt-version: 6.8.3
 
       - name: Install JDK 17
         uses: actions/setup-java@v6
@@ -47,12 +47,12 @@ jobs:
 
       - name: Configure and Build
         run: |
-          cmake --preset linux -DLauncher_USE_PCH=OFF
-          cmake --build --preset linux --config Debug
+          cmake --preset ci -DLauncher_USE_PCH=OFF
+          cmake --build --preset ci --config Debug
 
       - name: Run tests
         run: |
-          ctest --preset linux --build-config Debug --extra-verbose --output-on-failure
+          ctest --preset ci --build-config Debug --extra-verbose --output-on-failure
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4

@@ -23,7 +23,6 @@
 
 #include "Application.h"
 #include "QObjectPtr.h"
-#include "net/Download.h"
 #include "net/RawHeaderProxy.h"
 
 #include "CustomGetSkinStep.h"
@@ -52,7 +51,7 @@ void CustomGetSkinStep::perform()
 {
     const QUrl url(m_data->authUrl + QString("/sessionserver/session/minecraft/profile/%1").arg(m_data->minecraftProfile.id));
 
-    auto [request, response] = Net::Download::makeByteArray(url);
+    auto [request, response] = Net::Request::makeByteArray(url);
     m_request = std::move(request);
 
     m_request->addHeaderProxy(std::make_unique<Net::RawHeaderProxy>(
@@ -83,7 +82,7 @@ void CustomGetSkinStep::onPropertiesFetchDone(QByteArray* response)
     QJsonParseError err;
     auto jsonResponse = QJsonDocument::fromJson(*response, &err);
     if (err.error != QJsonParseError::NoError) {
-        emit finished(AccountTaskState::STATE_WORKING, tr("Failed to get skin for account: %1").arg(err.error));
+        emit finished(AccountTaskState::STATE_WORKING, tr("Failed to get skin for account: %1").arg(err.errorString()));
         return;
     }
 
@@ -101,5 +100,5 @@ void CustomGetSkinStep::onPropertiesFetchDone(QByteArray* response)
         }
     }
 
-    emit finished(AccountTaskState::STATE_WORKING, tr("Failed to get skin for account: %1").arg(err.error));
+    emit finished(AccountTaskState::STATE_WORKING, tr("Failed to get skin for account: %1").arg(err.errorString()));
 }

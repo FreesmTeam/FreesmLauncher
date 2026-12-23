@@ -11,13 +11,13 @@ class CachedFileSink final : public MetaCacheSink {
     auto hasLocalData() -> bool override;
 
    protected:
-    auto initCache(QNetworkRequest& request) -> Task::State override;
-    auto finalizeCache(QNetworkReply& reply) -> Task::State override;
+    InitResult initCache(QNetworkRequest& request) override;
+    Result<> finalizeCache(QNetworkReply& reply) override;
 
    private:
-    enum class CopyResult { Succeeded, InvalidCache, Failed };
+    enum class CopyResult { Succeeded, InvalidCache };
     bool validFile(const QString& path) const;
-    CopyResult copyToTarget();
+    Result<CopyResult> copyToTarget();
     void invalidate();
 
     MetaEntryPtr m_entry;
