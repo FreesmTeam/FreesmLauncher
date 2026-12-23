@@ -1500,6 +1500,41 @@ bool clone::operator()(const QString& offset, bool dryRun)
 }
 
 /**
+ * @brief if available, clone/reflink file from src to dst, otherwise copy
+ *
+ */
+Result<> clone_or_copy(const QString& src, const QString& dst)
+{
+    if (!ensureFilePathExists(dst)) {
+        return std::unexpected(QObject::tr("Could not create the parent directory for %1.").arg(dst));
+    }
+
+    if (canClone(src, dst)) {
+        const QFileInfo target(dst);
+        if (target.exists()) {
+            return std::unexpected(QObject::tr("Could not clone since the destination file already exists for %1.").arg(dst));
+        }
+
+        std::error_code ec;
+        if (clone_file(src, dst, ec)) {
+            return {};
+        }
+
+        // If the file at dst now exists, then it should be a failed reflink
+        if (QFile::exists(dst) && !QFile::remove(dst)) {
+            return std::unexpected(QObject::tr("Could not remove a failed reflink for %1.").arg(dst));
+        }
+    }
+
+    QFile input(src);
+    if (!input.copy(dst)) {
+        return std::unexpected(QObject::tr("Could not write %1: %2").arg(dst, input.errorString()));
+    }
+
+    return {};
+}
+
+/**
  * @brief clone/reflink file from src to dst
  *
  */

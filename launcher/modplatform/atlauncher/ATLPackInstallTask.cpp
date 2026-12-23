@@ -1031,9 +1031,9 @@ bool PackInstallTask::extractMods(const QMultiMap<QString, VersionMod>& toExtrac
             }
         }
 
-        FS::copy fileCopyOperation(from, to);
-        if (!fileCopyOperation()) {
-            qWarning() << "Failed to copy" << from << "to" << to;
+        auto result = FS::clone_or_copy(from, to);
+        if (!result) {
+            qWarning() << result.error();
             return false;
         }
     }

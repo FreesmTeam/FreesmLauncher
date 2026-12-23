@@ -44,13 +44,7 @@ auto CachedFileSink::copyToTarget() -> Result<CopyResult>
         return CopyResult::InvalidCache;
     }
 
-    if (!FS::ensureFilePathExists(m_targetPath)) {
-        return std::unexpected(QObject::tr("Could not create the parent directory for %1.").arg(m_targetPath));
-    }
-
-    if (!input.copy(m_targetPath)) {
-        return std::unexpected(QObject::tr("Could not write %1: %2").arg(m_targetPath, input.errorString()));
-    }
+    TRY(FS::clone_or_copy(m_filename, m_targetPath))
 
     return CopyResult::Succeeded;
 }
