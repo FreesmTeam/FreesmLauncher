@@ -315,11 +315,10 @@ void PackInstallTask::downloadPack()
         }
         qDebug() << "Will try to download" << file.url << "to" << *path;
 
-        const QFileInfo fileInfo(file.name);
-        auto entry = ::Modpack::Cache::resolveEntry(*APPLICATION->metacache(), ::Modpack::Cache::Platform::FTB, QCryptographicHash::Sha1,
-                                                            QByteArray::fromHex(file.sha1.toLatin1()));
+        auto entrySha1 = QByteArray::fromHex(file.sha1.toLatin1());
+        auto entry = ::Modpack::Cache::resolveEntry(*APPLICATION->metacache(), QCryptographicHash::Sha1, entrySha1);
         auto dl = entry ? Net::Request::makeCachedToFile(file.url, entry, *path,
-                                                            { QCryptographicHash::Sha1, QByteArray::fromHex(file.sha1.toLatin1()) },
+                                                            { QCryptographicHash::Sha1, entrySha1 },
                                                             Net::Request::Option::MakeEternal)
                         : Net::Request::makeFile(file.url, *path);
         if (!entry && !file.sha1.isEmpty()) {

@@ -655,7 +655,7 @@ void PackInstallTask::installConfigs()
 
     auto path = QString("Configs/%1/%2.zip").arg(m_packSafeName).arg(m_versionName);
     auto url = QString(BuildConfig.ATL_DOWNLOAD_SERVER_URL + "packs/%1/versions/%2/Configs.zip").arg(m_packSafeName).arg(m_versionName);
-    auto entry = Modpack::Cache::resolveEntry(*APPLICATION->metacache(), Modpack::Cache::Platform::ATLauncher, QCryptographicHash::Sha1,
+    auto entry = Modpack::Cache::resolveEntry(*APPLICATION->metacache(), QCryptographicHash::Sha1,
                                               QByteArray::fromHex(m_version.configs.sha1.toLatin1()));
     const auto options = entry ? Net::Request::Option::MakeEternal : Net::Request::Option::NoOptions;
     if (!entry) {
@@ -766,8 +766,8 @@ void PackInstallTask::downloadMods()
 
         QFileInfo fileName(mod.file);
         auto cacheName = fileName.completeBaseName() + "-" + mod.md5 + "." + fileName.suffix();
-        auto entry = Modpack::Cache::resolveEntry(*APPLICATION->metacache(), Modpack::Cache::Platform::ATLauncher, QCryptographicHash::Md5,
-                                                  QByteArray::fromHex(mod.md5.toLatin1()));
+        auto entry =
+            Modpack::Cache::resolveEntry(*APPLICATION->metacache(), QCryptographicHash::Md5, QByteArray::fromHex(mod.md5.toLatin1()));
         const auto options = entry ? Net::Request::Option::MakeEternal : Net::Request::Option::NoOptions;
         if (!entry) {
             entry = APPLICATION->metacache()->resolveEntry("ATLauncherPacks", cacheName);

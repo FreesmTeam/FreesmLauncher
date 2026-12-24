@@ -3,7 +3,6 @@
 #include <optional>
 
 #include <QByteArray>
-#include <QCryptographicHash>
 #include <QQueue>
 #include <QString>
 #include <QUrl>
@@ -19,8 +18,8 @@ class ModrinthCreationTask final : public InstanceTask {
     struct File {
         QString path;
 
-        QCryptographicHash::Algorithm hashAlgorithm;
-        QByteArray hash;
+        QByteArray hashSha512;
+        QByteArray hashSha1;
         QQueue<QUrl> downloads;
         bool required = true;
     };

@@ -638,7 +638,7 @@ void FlameCreationTask::setupDownloadJob()
             qDebug() << "Will download" << result.version.downloadUrl << "to" << *path;
             const auto algorithm = result.version.hashType == "sha1" ? QCryptographicHash::Sha1 : QCryptographicHash::Md5;
             const auto expected = QByteArray::fromHex(result.version.hash.toLatin1());
-            auto entry = Modpack::Cache::resolveEntry(*APPLICATION->metacache(), Modpack::Cache::Platform::CurseForge, algorithm, expected);
+            auto entry = Modpack::Cache::resolveEntry(*APPLICATION->metacache(), algorithm, expected);
             auto dl = entry ? Net::ApiRequest::makeCachedToFile(result.version.downloadUrl, entry, *path, { algorithm, expected },
                                                                  Net::Request::Option::MakeEternal)
                             : Net::ApiRequest::makeFile(result.version.downloadUrl, *path);

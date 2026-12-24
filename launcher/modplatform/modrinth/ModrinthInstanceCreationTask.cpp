@@ -26,6 +26,7 @@
 #include "ui/pages/modplatform/OptionalModDialog.h"
 
 #include <QAbstractButton>
+#include <QCryptographicHash>
 #include <QFileInfo>
 #include <QHash>
 #include <vector>
@@ -104,7 +105,7 @@ void ModrinthCreationTask::executeTask()
             for (auto oldFilesIterator = oldFiles.begin(); oldFilesIterator != oldFiles.end();) {
                 const auto& oldFile = *oldFilesIterator;
 
-                if (oldFile.hash == file.hash) {
+                if (oldFile.hashSha512 == file.hashSha512) {
                     qDebug() << "Removed file at" << file.path << "from list of downloads";
                     filesIterator = m_files.erase(filesIterator);
                     oldFilesIterator = oldFiles.erase(oldFilesIterator);
@@ -269,7 +270,7 @@ void ModrinthCreationTask::createInstance()
             ModDetails d;
             d.mod_id = filePath;
             mod->setDetails(d);
-            m_resources.insert(file.hash.toHex(), mod);
+            m_resources.insert(file.hashSha512.toHex(), mod);
         }
         if (file.downloads.empty()) {
             emitFailed(tr("The file '%1' is missing a download link. This is invalid in the pack format.").arg(fileName));
@@ -282,15 +283,14 @@ void ModrinthCreationTask::createInstance()
                                         .loader = loader,
                                         .dependentOn = !m_managedId.isEmpty() ? m_managedVersionId : "" };
 
-        auto entry =
-            Modpack::Cache::resolveEntry(*APPLICATION->metacache(), Modpack::Cache::Platform::Modrinth, file.hashAlgorithm, file.hash);
+        auto entry = Modpack::Cache::resolveEntry(*APPLICATION->metacache(), QCryptographicHash::Sha1, file.hashSha1);
         if (!entry) {
             emitFailed(tr("Invalid checksum for %1.").arg(file.path));
             return;
         }
 
         QUrl downloadUrl = file.downloads.dequeue();
-        auto dl = Net::Request::makeCachedToFile(downloadUrl, entry, filePath, { file.hashAlgorithm, file.hash },
+        auto dl = Net::Request::makeCachedToFile(downloadUrl, entry, filePath, { QCryptographicHash::Sha512, file.hashSha512 },
                                                   Net::Request::Option::MakeEternal);
         dl->addHeaderProxy(std::make_unique<Net::ApiHeaderProxy>(meta));
         downloadMods->addNetAction(dl);
@@ -300,7 +300,7 @@ void ModrinthCreationTask::createInstance()
             auto param = dl.toWeakRef();
             connect(dl.get(), &Task::failed, dl.get(), [&file, filePath, param, downloadMods, meta, entry] {
                 QUrl fallbackUrl = file.downloads.dequeue();
-                auto ndl = Net::Request::makeCachedToFile(fallbackUrl, entry, filePath, { file.hashAlgorithm, file.hash },
+                auto ndl = Net::Request::makeCachedToFile(fallbackUrl, entry, filePath, { QCryptographicHash::Sha512, file.hashSha512 },
                                                            Net::Request::Option::MakeEternal);
                 ndl->addHeaderProxy(std::make_unique<Net::ApiHeaderProxy>(meta));
                 downloadMods->addNetAction(ndl);
@@ -365,10 +365,11 @@ bool ModrinthCreationTask::parseManifest(const QString& indexPath, std::vector<F
                 }
             }
 
-            TRY_INTO(file.hash, Json::requireObject(modInfo, "hashes")
-                                    .and_then([](const auto& v) { return Json::requireString(v, "sha512"); })
-                                    .and_then([](const auto& v) -> Result<QByteArray> { return QByteArray::fromHex(v.toLatin1()); }))
-            file.hashAlgorithm = QCryptographicHash::Sha512;
+            TRY_INTO(auto hashes, Json::requireObject(modInfo, "hashes"))
+            TRY_INTO(file.hashSha512, Json::requireString(hashes, "sha512")
+                                                .and_then([](const auto& v) -> Result<QByteArray> { return QByteArray::fromHex(v.toLatin1()); }))
+            TRY_INTO(file.hashSha1, Json::requireString(hashes, "sha1")
+                                                .and_then([](const auto& v) -> Result<QByteArray> { return QByteArray::fromHex(v.toLatin1()); }))
 
             // Do not use requireUrl, which uses StrictMode, instead use QUrl's default TolerantMode
             // (as Modrinth seems to incorrectly handle spaces)

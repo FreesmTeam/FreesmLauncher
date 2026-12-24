@@ -21,7 +21,7 @@ void invalidate(const MetaEntryPtr& entry)
     entry->setRemoteChangedTimestamp({});
 }
 
-MetaEntryPtr resolveEntry(HttpMetaCache& cache, Platform platform, QCryptographicHash::Algorithm algorithm, const QByteArray& expected)
+MetaEntryPtr resolveEntry(HttpMetaCache& cache, QCryptographicHash::Algorithm algorithm, const QByteArray& expected)
 {
     QString algorithmName;
     switch (algorithm) {
@@ -39,24 +39,8 @@ MetaEntryPtr resolveEntry(HttpMetaCache& cache, Platform platform, QCryptographi
     }
     if (expected.isEmpty() || expected.size() != QCryptographicHash::hashLength(algorithm))
         return {};
-    QString platformName;
-    switch (platform) {
-        case Platform::Modrinth:
-            platformName = QStringLiteral("modrinth");
-            break;
-        case Platform::CurseForge:
-            platformName = QStringLiteral("curseforge");
-            break;
-        case Platform::ATLauncher:
-            platformName = QStringLiteral("atlauncher");
-            break;
-        case Platform::FTB:
-            platformName = QStringLiteral("ftb");
-            break;
-        default:
-            return {};
-    }
-    const auto key = QStringLiteral("modpack-files/%1/%2/%3").arg(platformName, algorithmName, QString::fromLatin1(expected.toHex()));
+
+    const auto key = QStringLiteral("modpack-files/%1/%2").arg(algorithmName, QString::fromLatin1(expected.toHex()));
     auto entry = cache.resolveEntry(QStringLiteral("general"), key);
     if (!entry->isStale() && !matchesHash(entry->getFullPath(), algorithm, expected))
         invalidate(entry);
