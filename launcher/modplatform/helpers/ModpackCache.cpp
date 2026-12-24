@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
+#include "Application.h"
 #include "ModpackCache.h"
+
+#include "settings/SettingsObject.h"
 
 #include <QFile>
 #include <QFileInfo>
@@ -23,6 +26,10 @@ void invalidate(const MetaEntryPtr& entry)
 
 MetaEntryPtr resolveEntry(HttpMetaCache& cache, QCryptographicHash::Algorithm algorithm, const QByteArray& expected)
 {
+    if (!APPLICATION->settings()->get("CacheModpackFiles").toBool()) {
+        return {};
+    }
+
     QString algorithmName;
     switch (algorithm) {
         case QCryptographicHash::Sha512:
