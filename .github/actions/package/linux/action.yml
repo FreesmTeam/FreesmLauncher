@@ -113,6 +113,19 @@ runs:
           "$INSTALL_APPIMAGE_DIR" \
           "$APPIMAGE_DEST"
 
+    - name: Package binary tarball
+      shell: bash
+      env:
+        BUILD_DIR: build
+        INSTALL_DIR: install
+        VERSION: ${{ github.ref_type == 'tag' && github.ref_name || inputs.version }}
+      run: |
+        PREFIX="freesmlauncher-$VERSION"
+        cmake --install ${{ env.BUILD_DIR }} --config "${{ inputs.build-type }}" --prefix "${{ env.INSTALL_DIR }}/$PREFIX"
+        
+        tar -czf FreesmLauncher.tar.gz --owner=0 --group=0 --exclude "$PREFIX/bin/freesmlauncher_updater" \
+        -C "$INSTALL_DIR" "$PREFIX"
+
     - name: Package portable tarball
       shell: bash
       env:
@@ -139,6 +152,12 @@ runs:
         tar -czf ../FreesmLauncher-portable.tar.gz *
 
     - name: Upload binary tarball
+      uses: actions/upload-artifact@v7
+      with:
+        name: FreesmLauncher-${{ inputs.artifact-name }}-Qt6-${{ inputs.version }}-${{ inputs.build-type }}
+        path: FreesmLauncher.tar.gz
+
+    - name: Upload portable tarball
       uses: actions/upload-artifact@v7
       with:
         name: FreesmLauncher-${{ inputs.artifact-name }}-Qt6-Portable-${{ inputs.version }}-${{ inputs.build-type }}
