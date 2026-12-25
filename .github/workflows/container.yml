@@ -16,8 +16,12 @@ env:
   REGISTRY: ghcr.io
 
 jobs:
+  config:
+    uses: ./.github/workflows/config.yml
+
   build:
     name: Build (${{ matrix.arch }})
+    needs: config
 
     permissions:
       contents: read
@@ -31,9 +35,9 @@ jobs:
       matrix:
         include:
           - arch: arm64
-            os: ubuntu-24.04-arm
+            os: ${{ needs.config.outputs.ubuntu-latest-lts-arm }}
           - arch: amd64
-            os: ubuntu-24.04
+            os: ${{ needs.config.outputs.ubuntu-latest-lts }}
 
     runs-on: ${{ matrix.os }}
 
@@ -42,13 +46,6 @@ jobs:
         id: image-name
         run: |
           echo "image-name=${REGISTRY}/${GITHUB_REPOSITORY_OWNER,,}/devcontainer" >> "$GITHUB_OUTPUT"
-
-      - name: Install Podman
-        uses: redhat-actions/podman-install@main
-        # TODO(@getchoo): Always use this when the action properly supports ARM
-        if: ${{ runner.arch == 'X64' || runner.arch == 'X86' }}
-        with:
-          github-token: ${{ github.token }}
 
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -77,6 +74,7 @@ jobs:
             ./Containerfile
           tags: ${{ steps.image-metadata.outputs.tags }}
           labels: ${{ steps.image-metadata.outputs.labels }}
+          squash: false
 
       - name: Push image
         id: push-image
@@ -108,14 +106,14 @@ jobs:
   manifest:
     name: Create manifest
 
-    needs: [ build ]
+    needs: [build, config]
     if: ${{ github.event_name != 'pull_request' }}
 
     permissions:
       contents: read
       packages: write
 
-    runs-on: ubuntu-24.04
+    runs-on: ${{ needs.config.outputs.ubuntu-latest-lts }}
 
     steps:
       - name: Download digests
@@ -124,13 +122,6 @@ jobs:
           path: ${{ runner.temp }}/digests
           pattern: digests-*
           merge-multiple: true
-
-      - name: Install Podman
-        # TODO(@getchoo): Always use this when the action properly supports ARM
-        if: ${{ runner.arch == 'X64' || runner.arch == 'X86' }}
-        uses: redhat-actions/podman-install@main
-        with:
-          github-token: ${{ github.token }}
 
       - name: Login to registry
         uses: redhat-actions/podman-login@v2
