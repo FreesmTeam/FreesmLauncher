@@ -51,10 +51,11 @@
 
 const QMap<QString, ModloaderMapEntry> Component::KNOWN_MODLOADERS = {
     { "net.neoforged", { ModPlatform::NeoForge, { "net.minecraftforge", "net.fabricmc.fabric-loader", "org.quiltmc.quilt-loader" } } },
-    { "net.minecraftforge", { ModPlatform::Forge, { "net.neoforged", "net.fabricmc.fabric-loader", "org.quiltmc.quilt-loader" } } },
+    { "net.minecraftforge", { ModPlatform::Forge, { "net.neoforged", "net.fabricmc.fabric-loader", "org.quiltmc.quilt-loader", "com.cleanroommc.cleanroom" } } },
     { "net.fabricmc.fabric-loader", { ModPlatform::Fabric, { "net.minecraftforge", "net.neoforged", "org.quiltmc.quilt-loader" } } },
     { "org.quiltmc.quilt-loader", { ModPlatform::Quilt, { "net.minecraftforge", "net.neoforged", "net.fabricmc.fabric-loader" } } },
-    { "com.mumfrey.liteloader", { ModPlatform::LiteLoader, {} } }
+    { "com.mumfrey.liteloader", { ModPlatform::LiteLoader, {} } },
+    { "com.cleanroommc.cleanroom", { ModPlatform::Forge, { "net.minecraftforge" } } }
 };
 
 Component::Component(PackProfile* parent, const QString& uid)

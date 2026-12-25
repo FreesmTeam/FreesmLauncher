@@ -144,7 +144,9 @@ QList<BasePage*> InstallLoaderDialog::getPages()
              // Quilt
              new InstallLoaderPage("org.quiltmc.quilt-loader", "quiltmc", tr("Quilt"), Version("1.14"), profile),
              // LiteLoader
-             new InstallLoaderPage("com.mumfrey.liteloader", "liteloader", tr("LiteLoader"), {}, profile)
+             new InstallLoaderPage("com.mumfrey.liteloader", "liteloader", tr("LiteLoader"), {}, profile),
+             // Cleanroom
+             new InstallLoaderPage("com.cleanroommc.cleanroom", "cleanroom", tr("Cleanroom"), {}, profile)
     };
 }
 

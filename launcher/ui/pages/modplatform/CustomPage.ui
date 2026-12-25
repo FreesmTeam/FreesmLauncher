@@ -240,6 +240,16 @@
             </widget>
            </item>
            <item>
+            <widget class="QRadioButton" name="cleanroomFilter">
+             <property name="text">
+              <string>Cleanroom</string>
+             </property>
+             <attribute name="buttonGroup">
+              <string notr="true">loaderBtnGroup</string>
+             </attribute>
+            </widget>
+           </item>
+           <item>
             <spacer name="verticalSpacer_2">
              <property name="orientation">
               <enum>Qt::Vertical</enum>
