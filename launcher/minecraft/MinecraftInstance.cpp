@@ -104,6 +104,8 @@
 #include <QStandardPaths>
 #include <QWindow>
 
+#include "java/JavaPerformance.h"
+
 #ifdef Q_OS_LINUX
 #include "LibraryUtils.h"
 #endif
@@ -203,8 +205,10 @@ void MinecraftInstance::loadSpecificSettings()
 
     if (auto global_settings = globalSettings()) {
         m_settings->registerOverride(global_settings->getSetting("JavaPath"), locationOverride);
-        m_settings->registerOverride(global_settings->getSetting("JvmArgs"), argsOverride);
         m_settings->registerOverride(global_settings->getSetting("IgnoreJavaCompatibility"), locationOverride);
+        m_settings->registerOverride(global_settings->getSetting("JvmArgs"), argsOverride);
+        m_settings->registerOverride(global_settings->getSetting("UseOptimizedJvmArgs"), argsOverride);
+        m_settings->registerOverride(global_settings->getSetting("GarbageCollectorPreset"), argsOverride);
 
         // special!
         m_settings->registerPassthrough(global_settings->getSetting("JavaSignature"), locationOverride);
@@ -668,6 +672,10 @@ QStringList MinecraftInstance::javaArguments(AuthSessionPtr session)
             args << QString("-XX:PermSize=%1m").arg(permgen);
         }
     }
+
+    const auto presetString = m_settings->get("GarbageCollectorPreset").toString();
+    const auto preset = JavaPerformance::presetFromString(presetString);
+    args.append(JavaPerformance::getCompletePerformanceArgs(javaVersion, m_settings->get("UseOptimizedJvmArgs").toBool(), preset));
 
     if (javaVersion.isModular() && shouldApplyOnlineFixes())
         // allow reflective access to java.net - required by the skin fix

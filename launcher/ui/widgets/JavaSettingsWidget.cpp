@@ -50,6 +50,7 @@
 #include "JavaCommon.h"
 #include "Json.h"
 #include "java/JavaInstallList.h"
+#include "java/JavaPerformance.h"
 #include "java/JavaUtils.h"
 #include "minecraft/MinecraftInstance.h"
 #include "settings/Setting.h"
@@ -115,8 +116,16 @@ JavaSettingsWidget::JavaSettingsWidget(MinecraftInstance* instance, QWidget* par
     connect(m_ui->maxMemSpinBox, &QSpinBox::valueChanged, this, &JavaSettingsWidget::updateThresholds);
     connect(m_ui->minMemSpinBox, &QSpinBox::valueChanged, this, &JavaSettingsWidget::updateThresholds);
 
+    connect(m_ui->javaInstallationGroupBox, &QGroupBox::toggled, this, &JavaSettingsWidget::updateLauncherArgs);
+    connect(m_ui->javaPathTextBox, &QLineEdit::textChanged, this, &JavaSettingsWidget::updateLauncherArgs);
+    connect(m_ui->optimizedArgsCheckBox, &QCheckBox::toggled, this, &JavaSettingsWidget::updateLauncherArgs);
+    connect(m_ui->noPresetRadioButton, &QRadioButton::toggled, this, &JavaSettingsWidget::updateLauncherArgs);
+    connect(m_ui->g1gcPresetRadioButton, &QRadioButton::toggled, this, &JavaSettingsWidget::updateLauncherArgs);
+    connect(m_ui->zgcPresetRadioButton, &QRadioButton::toggled, this, &JavaSettingsWidget::updateLauncherArgs);
+
     loadSettings();
     updateThresholds();
+    updateLauncherArgs();
 }
 
 JavaSettingsWidget::~JavaSettingsWidget()
@@ -192,7 +201,7 @@ void JavaSettingsWidget::loadSettings()
     m_ui->skipCompatibilityCheckBox->setChecked(settings->get("IgnoreJavaCompatibility").toBool());
 
     m_ui->javaArgumentsGroupBox->setChecked(m_instance == nullptr || settings->get("OverrideJavaArgs").toBool());
-    m_ui->jvmArgsTextBox->setPlainText(settings->get("JvmArgs").toString());
+    m_ui->userArgsTextBox->setPlainText(settings->get("JvmArgs").toString());
 
     if (m_instance == nullptr) {
         m_ui->skipWizardCheckBox->setChecked(settings->get("IgnoreJavaWizard").toBool());
@@ -223,7 +232,23 @@ void JavaSettingsWidget::loadSettings()
 
     // Java arguments
     m_ui->javaArgumentsGroupBox->setChecked(m_instance == nullptr || settings->get("OverrideJavaArgs").toBool());
-    m_ui->jvmArgsTextBox->setPlainText(settings->get("JvmArgs").toString());
+    m_ui->userArgsTextBox->setPlainText(settings->get("JvmArgs").toString());
+
+    m_ui->optimizedArgsCheckBox->setChecked(settings->get("UseOptimizedJvmArgs").toBool());
+    switch (const auto presetString = settings->get("GarbageCollectorPreset").toString(); JavaPerformance::presetFromString(presetString)) {
+        case JavaPerformance::GarbageCollectorPreset::None:
+            m_ui->noPresetRadioButton->toggle();
+            break;
+        case JavaPerformance::GarbageCollectorPreset::G1GC:
+            m_ui->g1gcPresetRadioButton->toggle();
+            break;
+        case JavaPerformance::GarbageCollectorPreset::Shenandoah:
+            m_ui->shenandoahPresetRadioButton->toggle();
+            break;
+        case JavaPerformance::GarbageCollectorPreset::ZGC:
+            m_ui->zgcPresetRadioButton->toggle();
+            break;
+    }
 }
 
 void JavaSettingsWidget::saveSettings()
@@ -300,9 +325,13 @@ void JavaSettingsWidget::saveSettings()
     }
 
     if (javaArgs) {
-        settings->set("JvmArgs", m_ui->jvmArgsTextBox->toPlainText().replace("\n", " "));
+        settings->set("JvmArgs", m_ui->userArgsTextBox->toPlainText().replace("\n", " "));
+        settings->set("UseOptimizedJvmArgs", m_ui->optimizedArgsCheckBox->isChecked());
+        settings->set("GarbageCollectorPreset", JavaPerformance::presetToString(selectedPreset()));
     } else {
         settings->reset("JvmArgs");
+        settings->reset("UseOptimizedJvmArgs");
+        settings->reset("GarbageCollectorPreset");
     }
 }
 
@@ -379,7 +408,7 @@ void JavaSettingsWidget::onJavaTest()
     QString jvmArgs;
 
     if (m_instance == nullptr || m_ui->javaArgumentsGroupBox->isChecked()) {
-        jvmArgs = m_ui->jvmArgsTextBox->toPlainText().replace("\n", " ");
+        jvmArgs = m_ui->userArgsTextBox->toPlainText().replace("\n", " ");
     } else {
         jvmArgs = APPLICATION->settings()->get("JvmArgs").toString();
     }
@@ -436,4 +465,49 @@ void JavaSettingsWidget::updateThresholds()
     } else {
         m_ui->labelMaxMemNotice->hide();
     }
+}
+
+void JavaSettingsWidget::updateLauncherArgs()
+{
+    QString javaPath = APPLICATION->settings()->get("JavaPath").toString();
+    if (m_instance == nullptr || m_ui->javaInstallationGroupBox->isChecked()) {
+        javaPath = m_ui->javaPathTextBox->text();
+    }
+    m_versionChecker.reset(new JavaChecker(javaPath, "", 0, 0, 0, 0));
+    connect(m_versionChecker.get(), &JavaChecker::checkFinished, this, [this](const JavaChecker::Result& result) {
+        const auto warningColour(QStringLiteral("<span style='color:#f5c211'>%1</span>"));
+        if (result.validity != JavaChecker::Result::Validity::Valid) {
+            m_ui->launcherArgsTextBox->setText(tr("Cannot determine"));
+            m_ui->argsNoticeLabel->setText(warningColour.arg(tr("Set a valid Java path or launch the game first")));
+            m_ui->argsNoticeLabel->show();
+            return;
+        }
+
+        QString warning;
+        m_ui->launcherArgsTextBox->setText(
+            JavaPerformance::getCompletePerformanceArgs(result.javaVersion, m_ui->optimizedArgsCheckBox->isChecked(), selectedPreset(), &warning)
+                .join(" "));
+        if (!warning.isEmpty()) {
+            m_ui->argsNoticeLabel->setText(warningColour.arg(warning));
+            m_ui->argsNoticeLabel->show();
+        } else {
+            m_ui->argsNoticeLabel->hide();
+        }
+    });
+    m_versionChecker->start();
+}
+
+JavaPerformance::GarbageCollectorPreset JavaSettingsWidget::selectedPreset() const
+{
+    if (m_ui->g1gcPresetRadioButton->isChecked()) {
+        return JavaPerformance::GarbageCollectorPreset::G1GC;
+    }
+    if (m_ui->shenandoahPresetRadioButton->isChecked()) {
+        return JavaPerformance::GarbageCollectorPreset::Shenandoah;
+    }
+    if (m_ui->zgcPresetRadioButton->isChecked()) {
+        return JavaPerformance::GarbageCollectorPreset::ZGC;
+    }
+
+    return JavaPerformance::GarbageCollectorPreset::None;
 }
