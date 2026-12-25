@@ -42,6 +42,11 @@
 #include <utility>
 
 namespace Net {
+struct Checksum {
+    QCryptographicHash::Algorithm algorithm;
+    QByteArray value;
+};
+
 class ChecksumValidator : public Validator {
    public:
     ChecksumValidator(QCryptographicHash::Algorithm algorithm, const QString& expectedHex)

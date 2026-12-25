@@ -113,9 +113,9 @@ class PackInstallTask : public InstanceTask {
     void installConfigs();
     void extractConfigs();
     void downloadMods();
-    bool extractMods(const QMap<QString, VersionMod>& toExtract,
-                     const QMap<QString, VersionMod>& toDecomp,
-                     const QMap<QString, QString>& toCopy);
+    bool extractMods(const QMultiMap<QString, VersionMod>& toExtract,
+                     const QMultiMap<QString, VersionMod>& toDecomp,
+                     const QMultiMap<QString, QString>& toCopy);
     void install();
 
    private:
@@ -131,9 +131,9 @@ class PackInstallTask : public InstanceTask {
     QString m_versionName;
     PackVersion m_version;
 
-    QMap<QString, VersionMod> m_modsToExtract;
-    QMap<QString, VersionMod> m_modsToDecomp;
-    QMap<QString, QString> m_modsToCopy;
+    QMultiMap<QString, VersionMod> m_modsToExtract;
+    QMultiMap<QString, VersionMod> m_modsToDecomp;
+    QMultiMap<QString, QString> m_modsToCopy;
 
     QString m_archivePath;
     QStringList m_jarmods;

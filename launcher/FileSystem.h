@@ -550,6 +550,12 @@ class clone : public QObject {
 };
 
 /**
+ * @brief if available, clone/reflink file from src to dst, otherwise copy
+ *
+ */
+Result<> clone_or_copy(const QString& src, const QString& dst);
+
+/**
  * @brief clone/reflink file from src to dst
  *
  */

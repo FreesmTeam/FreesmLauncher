@@ -30,6 +30,14 @@
 namespace Net {
 
 namespace ApiRequest {
+inline Request::Ptr makeCachedToFile(const QUrl& url, MetaEntryPtr entry, QString targetPath,
+                                        Checksum checksum, Request::Options options = Request::Option::NoOptions)
+{
+    auto dl = Request::makeCachedToFile(std::move(url), std::move(entry), std::move(targetPath), std::move(checksum), options);
+    dl->addHeaderProxy(std::make_unique<ApiHeaderProxy>());
+    return dl;
+}
+
 inline Request::Ptr makeCached(const QUrl& url, MetaEntryPtr entry, Request::Options options = Request::Option::NoOptions)
 {
     return Request::makeCached(url, std::move(entry), options | Request::Option::AddAPIHeaders);

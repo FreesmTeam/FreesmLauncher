@@ -46,6 +46,7 @@
 #include "minecraft/PackProfile.h"
 #include "modplatform/flame/FileResolvingTask.h"
 #include "modplatform/flame/PackManifest.h"
+#include "modplatform/helpers/ModpackCache.h"
 #include "net/ChecksumValidator.h"
 #include "settings/INISettingsObject.h"
 
@@ -312,13 +313,15 @@ void PackInstallTask::downloadPack()
             emitFailed(tr("Blocked path traversal in %1").arg(targetPath));
             return;
         }
-
         qDebug() << "Will try to download" << file.url << "to" << *path;
 
-        const QFileInfo fileInfo(file.name);
-
-        auto dl = Net::Request::makeFile(file.url, *path);
-        if (!file.sha1.isEmpty()) {
+        auto entrySha1 = QByteArray::fromHex(file.sha1.toLatin1());
+        auto entry = ::Modpack::Cache::resolveEntry(*APPLICATION->metacache(), QCryptographicHash::Sha1, entrySha1);
+        auto dl = entry ? Net::Request::makeCachedToFile(file.url, entry, *path,
+                                                            { QCryptographicHash::Sha1, entrySha1 },
+                                                            Net::Request::Option::MakeEternal)
+                        : Net::Request::makeFile(file.url, *path);
+        if (!entry && !file.sha1.isEmpty()) {
             dl->addValidator(new Net::ChecksumValidator(QCryptographicHash::Sha1, file.sha1));
         }
 

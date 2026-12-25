@@ -50,6 +50,7 @@
 #include "minecraft/MinecraftInstance.h"
 #include "minecraft/PackProfile.h"
 
+#include "modplatform/helpers/ModpackCache.h"
 #include "modplatform/helpers/OverrideUtils.h"
 
 #include "settings/INISettingsObject.h"
@@ -635,7 +636,12 @@ void FlameCreationTask::setupDownloadJob()
 
         if (!result.version.downloadUrl.isEmpty()) {
             qDebug() << "Will download" << result.version.downloadUrl << "to" << *path;
-            auto dl = Net::ApiRequest::makeFile(result.version.downloadUrl, *path);
+            const auto algorithm = result.version.hashType == "sha1" ? QCryptographicHash::Sha1 : QCryptographicHash::Md5;
+            const auto expected = QByteArray::fromHex(result.version.hash.toLatin1());
+            auto entry = Modpack::Cache::resolveEntry(*APPLICATION->metacache(), algorithm, expected);
+            auto dl = entry ? Net::ApiRequest::makeCachedToFile(result.version.downloadUrl, entry, *path, { algorithm, expected },
+                                                                 Net::Request::Option::MakeEternal)
+                            : Net::ApiRequest::makeFile(result.version.downloadUrl, *path);
             m_filesJob->addNetAction(dl);
         }
     }

@@ -92,7 +92,11 @@ void FileSink::abort()
 {
     if (m_outputFile) {
         m_outputFile->cancelWriting();
+        // cancelWriting only prevents commit; destruction closes the handle and
+        // removes the temporary file before the request emits its terminal signal
+        m_outputFile.reset();
     }
+    m_wroteAnyData = false;
     failAllValidators();
 }
 

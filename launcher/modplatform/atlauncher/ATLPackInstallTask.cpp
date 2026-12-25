@@ -52,6 +52,7 @@
 #include "minecraft/PackProfile.h"
 #include "modplatform/ModIndex.h"
 #include "modplatform/atlauncher/ATLPackManifest.h"
+#include "modplatform/helpers/ModpackCache.h"
 #include "net/ChecksumValidator.h"
 #include "settings/INISettingsObject.h"
 
@@ -654,10 +655,15 @@ void PackInstallTask::installConfigs()
 
     auto path = QString("Configs/%1/%2.zip").arg(m_packSafeName).arg(m_versionName);
     auto url = QString(BuildConfig.ATL_DOWNLOAD_SERVER_URL + "packs/%1/versions/%2/Configs.zip").arg(m_packSafeName).arg(m_versionName);
-    auto entry = APPLICATION->metacache()->resolveEntry("ATLauncherPacks", path);
-    entry->setStale(true);
+    auto entry = Modpack::Cache::resolveEntry(*APPLICATION->metacache(), QCryptographicHash::Sha1,
+                                              QByteArray::fromHex(m_version.configs.sha1.toLatin1()));
+    const auto options = entry ? Net::Request::Option::MakeEternal : Net::Request::Option::NoOptions;
+    if (!entry) {
+        entry = APPLICATION->metacache()->resolveEntry("ATLauncherPacks", path);
+        entry->setStale(true);
+    }
 
-    auto dl = Net::ApiRequest::makeCached(url, entry);
+    auto dl = Net::ApiRequest::makeCached(url, entry, options);
     if (!m_version.configs.sha1.isEmpty()) {
         dl->addValidator(new Net::ChecksumValidator(QCryptographicHash::Sha1, m_version.configs.sha1));
     }
@@ -760,23 +766,26 @@ void PackInstallTask::downloadMods()
 
         QFileInfo fileName(mod.file);
         auto cacheName = fileName.completeBaseName() + "-" + mod.md5 + "." + fileName.suffix();
+        auto entry =
+            Modpack::Cache::resolveEntry(*APPLICATION->metacache(), QCryptographicHash::Md5, QByteArray::fromHex(mod.md5.toLatin1()));
+        const auto options = entry ? Net::Request::Option::MakeEternal : Net::Request::Option::NoOptions;
+        if (!entry) {
+            entry = APPLICATION->metacache()->resolveEntry("ATLauncherPacks", cacheName);
+            entry->setStale(true);
+        }
 
         if (mod.type == ModType::Extract || mod.type == ModType::TexturePackExtract || mod.type == ModType::ResourcePackExtract) {
-            auto entry = APPLICATION->metacache()->resolveEntry("ATLauncherPacks", cacheName);
-            entry->setStale(true);
             m_modsToExtract.insert(entry->getFullPath(), mod);
 
-            auto dl = Net::ApiRequest::makeCached(url, entry);
+            auto dl = Net::ApiRequest::makeCached(url, entry, options);
             if (!mod.md5.isEmpty()) {
                 dl->addValidator(new Net::ChecksumValidator(QCryptographicHash::Md5, mod.md5));
             }
             m_jobPtr->addNetAction(dl);
         } else if (mod.type == ModType::Decomp) {
-            auto entry = APPLICATION->metacache()->resolveEntry("ATLauncherPacks", cacheName);
-            entry->setStale(true);
             m_modsToDecomp.insert(entry->getFullPath(), mod);
 
-            auto dl = Net::ApiRequest::makeCached(url, entry);
+            auto dl = Net::ApiRequest::makeCached(url, entry, options);
             if (!mod.md5.isEmpty()) {
                 dl->addValidator(new Net::ChecksumValidator(QCryptographicHash::Md5, mod.md5));
             }
@@ -795,10 +804,7 @@ void PackInstallTask::downloadMods()
                 return;
             }
 
-            auto entry = APPLICATION->metacache()->resolveEntry("ATLauncherPacks", cacheName);
-            entry->setStale(true);
-
-            auto dl = Net::ApiRequest::makeCached(url, entry);
+            auto dl = Net::ApiRequest::makeCached(url, entry, options);
             if (!mod.md5.isEmpty()) {
                 dl->addValidator(new Net::ChecksumValidator(QCryptographicHash::Md5, mod.md5));
             }
@@ -823,7 +829,7 @@ void PackInstallTask::downloadMods()
 
             // Download after Forge handling, to avoid downloading Forge twice.
             qDebug() << "Will download" << url << "to" << path;
-            m_modsToCopy[entry->getFullPath()] = path;
+            m_modsToCopy.insert(entry->getFullPath(), path);
         }
     }
     if (!blockedMods.isEmpty()) {
@@ -898,7 +904,7 @@ void PackInstallTask::downloadMods()
                         m_jarmods.push_back(path);
                     }
 
-                    m_modsToCopy[blocked.localPath] = path;
+                    m_modsToCopy.insert(blocked.localPath, path);
                 }
             }
         } else {
@@ -948,9 +954,9 @@ void PackInstallTask::onModsExtracted()
     }
 }
 
-bool PackInstallTask::extractMods(const QMap<QString, VersionMod>& toExtract,
-                                  const QMap<QString, VersionMod>& toDecomp,
-                                  const QMap<QString, QString>& toCopy)
+bool PackInstallTask::extractMods(const QMultiMap<QString, VersionMod>& toExtract,
+                                  const QMultiMap<QString, VersionMod>& toDecomp,
+                                  const QMultiMap<QString, QString>& toCopy)
 {
     qDebug() << "PackInstallTask::extractMods:" << QThread::currentThreadId();
 
@@ -1025,9 +1031,9 @@ bool PackInstallTask::extractMods(const QMap<QString, VersionMod>& toExtract,
             }
         }
 
-        FS::copy fileCopyOperation(from, to);
-        if (!fileCopyOperation()) {
-            qWarning() << "Failed to copy" << from << "to" << to;
+        auto result = FS::clone_or_copy(from, to);
+        if (!result) {
+            qWarning() << result.error();
             return false;
         }
     }

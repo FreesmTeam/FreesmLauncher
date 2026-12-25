@@ -50,6 +50,7 @@
 #include <utility>
 #include <variant>
 
+#include "ChecksumValidator.h"
 #include "EnumWrapper.h"
 #include "HeaderProxy.h"
 #include "HttpMetaCache.h"
@@ -117,6 +118,8 @@ class Request : public Task {
    public:
 #if defined(LAUNCHER_APPLICATION)
     static auto makeCached(const QUrl& url, MetaEntryPtr entry, Options options = Option::NoOptions) -> Request::Ptr;
+    static auto makeCachedToFile(const QUrl& url, MetaEntryPtr entry, QString targetPath, Checksum checksum,
+                                 Options options = Option::NoOptions) -> Request::Ptr;
 #endif
 
     /**

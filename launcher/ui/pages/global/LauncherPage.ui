@@ -544,6 +544,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="modpackCacheBtn">
+            <property name="toolTip">
+             <string>When installing a modpack, cache everything downloaded to not lose the download progress.</string>
+            </property>
+            <property name="text">
+             <string>Cache downloaded modpack files</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <layout class="QHBoxLayout" name="modUpdateChannelLayout">
             <item>
              <widget class="QLabel" name="modUpdateChannelLabel">
@@ -857,6 +867,7 @@
   <tabstop>dependenciesEnableBtn</tabstop>
   <tabstop>showModIncompatCheckBox</tabstop>
   <tabstop>modpackUpdatePromptBtn</tabstop>
+  <tabstop>modpackCacheBtn</tabstop>
   <tabstop>downloadGameFilesBtn</tabstop>
   <tabstop>lineLimitSpinBox</tabstop>
   <tabstop>checkStopLogging</tabstop>

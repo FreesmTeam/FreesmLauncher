@@ -54,6 +54,7 @@
 
 #ifdef LAUNCHER_APPLICATION
 #include "Application.h"
+#include "CachedFileSink.h"
 #include "net/ApiHeaderProxy.h"
 #include "net/ChecksumValidator.h"
 #include "net/MetaCacheSink.h"
@@ -137,6 +138,7 @@ void Request::executeTask()
         return;
     }
 
+    m_reply.reset();
     QNetworkRequest request(m_url);
     auto result = m_sink->init(request);
     if (!result) {
@@ -546,6 +548,14 @@ auto Request::makeCached(const QUrl& url, MetaEntryPtr entry, Options options) -
     auto* md5Node = new ChecksumValidator(QCryptographicHash::Md5);
     auto* cachedNode = new MetaCacheSink(std::move(entry), md5Node, options.testFlag(Option::MakeEternal));
     dl->m_sink.reset(cachedNode);
+    return dl;
+}
+
+auto Request::makeCachedToFile(const QUrl& url, MetaEntryPtr entry, QString targetPath, Checksum checksum, Options options) -> Ptr
+{
+    auto dl = Ptr(new Request(url, options, (QString("CACHE FILE:") + url.toString())));
+    dl->m_sink = std::make_unique<CachedFileSink>(*APPLICATION->metacache(), std::move(entry), std::move(targetPath), std::move(checksum),
+                                                  options.testFlag(Option::MakeEternal));
     return dl;
 }
 #endif

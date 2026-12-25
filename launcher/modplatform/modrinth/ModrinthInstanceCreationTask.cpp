@@ -11,12 +11,13 @@
 
 #include "minecraft/mod/Mod.h"
 #include "modplatform/EnsureMetadataTask.h"
+#include "modplatform/helpers/ModpackCache.h"
 #include "modplatform/helpers/OverrideUtils.h"
 
-#include "net/ChecksumValidator.h"
-
+#include "net/ApiHeaderProxy.h"
 #include "net/ApiRequest.h"
 #include "net/NetJob.h"
+#include "net/Request.h"
 
 #include "modplatform/ModIndex.h"
 #include "settings/INISettingsObject.h"
@@ -26,6 +27,7 @@
 #include "ui/pages/modplatform/OptionalModDialog.h"
 
 #include <QAbstractButton>
+#include <QCryptographicHash>
 #include <QFileInfo>
 #include <QHash>
 #include <vector>
@@ -104,7 +106,7 @@ void ModrinthCreationTask::executeTask()
             for (auto oldFilesIterator = oldFiles.begin(); oldFilesIterator != oldFiles.end();) {
                 const auto& oldFile = *oldFilesIterator;
 
-                if (oldFile.hash == file.hash) {
+                if (oldFile.hashSha512 == file.hashSha512) {
                     qDebug() << "Removed file at" << file.path << "from list of downloads";
                     filesIterator = m_files.erase(filesIterator);
                     oldFilesIterator = oldFiles.erase(oldFilesIterator);
@@ -248,6 +250,8 @@ void ModrinthCreationTask::createInstance()
     m_newInstance->setName(name());
     m_newInstance->saveNow();
 
+    const bool cacheModpacks = APPLICATION->settings()->get("CacheModpackFiles").toBool();
+
     auto downloadMods = makeShared<NetJob>(tr("Mod Download Modrinth"), APPLICATION->network());
 
     auto rootModpackPath = FS::PathCombine(m_stagingPath, m_rootPath);
@@ -269,7 +273,7 @@ void ModrinthCreationTask::createInstance()
             ModDetails d;
             d.mod_id = filePath;
             mod->setDetails(d);
-            m_resources.insert(file.hash.toHex(), mod);
+            m_resources.insert(file.hashSha512.toHex(), mod);
         }
         if (file.downloads.empty()) {
             emitFailed(tr("The file '%1' is missing a download link. This is invalid in the pack format.").arg(fileName));
@@ -282,18 +286,38 @@ void ModrinthCreationTask::createInstance()
                                         .loader = loader,
                                         .dependentOn = !m_managedId.isEmpty() ? m_managedVersionId : "" };
 
+        auto entry = Modpack::Cache::resolveEntry(*APPLICATION->metacache(), QCryptographicHash::Sha1, file.hashSha1);
+        if (!entry && cacheModpacks) {
+            emitFailed(tr("Invalid checksum for %1.").arg(file.path));
+            return;
+        }
+
         QUrl downloadUrl = file.downloads.dequeue();
-        auto dl = Net::ApiRequest::makeFile(downloadUrl, filePath, Net::Request::Option::NoOptions, meta);
-        dl->addValidator(new Net::ChecksumValidator(file.hashAlgorithm, file.hash));
+        auto dl = cacheModpacks ? Net::Request::makeCachedToFile(downloadUrl, entry, filePath, { QCryptographicHash::Sha512, file.hashSha512 },
+                                                  Net::Request::Option::MakeEternal)
+                                : Net::ApiRequest::makeFile(downloadUrl, filePath, Net::Request::Option::NoOptions, meta);
+        if (cacheModpacks) {
+            dl->addHeaderProxy(std::make_unique<Net::ApiHeaderProxy>(meta));
+            dl->addValidator(new Net::ChecksumValidator(QCryptographicHash::Sha1, file.hashSha1));
+        } else {
+            dl->addValidator(new Net::ChecksumValidator(QCryptographicHash::Sha512, file.hashSha512));
+        }
         downloadMods->addNetAction(dl);
         if (!file.downloads.empty()) {
             // FIXME: This really needs to be put into a ConcurrentTask of
             // MultipleOptionsTask's , once those exist :)
             auto param = dl.toWeakRef();
-            connect(dl.get(), &Task::failed, dl.get(), [&file, filePath, param, downloadMods, meta] {
+            connect(dl.get(), &Task::failed, dl.get(), [&file, filePath, param, downloadMods, meta, entry, cacheModpacks] {
                 QUrl fallbackUrl = file.downloads.dequeue();
-                auto ndl = Net::ApiRequest::makeFile(fallbackUrl, filePath, Net::Request::Option::NoOptions, meta);
-                ndl->addValidator(new Net::ChecksumValidator(file.hashAlgorithm, file.hash));
+                auto ndl = cacheModpacks ? Net::Request::makeCachedToFile(fallbackUrl, entry, filePath, { QCryptographicHash::Sha512, file.hashSha512 },
+                                                           Net::Request::Option::MakeEternal)
+                                         : Net::ApiRequest::makeFile(fallbackUrl, filePath, Net::Request::Option::NoOptions, meta);
+                if (cacheModpacks) {
+                    ndl->addValidator(new Net::ChecksumValidator(QCryptographicHash::Sha1, file.hashSha1));
+                    ndl->addHeaderProxy(std::make_unique<Net::ApiHeaderProxy>(meta));
+                } else {
+                    ndl->addValidator(new Net::ChecksumValidator(QCryptographicHash::Sha512, file.hashSha512));
+                }
                 downloadMods->addNetAction(ndl);
                 if (auto shared = param.lock()) {
                     shared->succeeded();
@@ -356,10 +380,14 @@ bool ModrinthCreationTask::parseManifest(const QString& indexPath, std::vector<F
                 }
             }
 
-            TRY_INTO(file.hash, Json::requireObject(modInfo, "hashes")
-                                    .and_then([](const auto& v) { return Json::requireString(v, "sha512"); })
-                                    .and_then([](const auto& v) -> Result<QByteArray> { return QByteArray::fromHex(v.toLatin1()); }))
-            file.hashAlgorithm = QCryptographicHash::Sha512;
+            TRY_INTO(auto hashes, Json::requireObject(modInfo, "hashes"))
+            TRY_INTO(file.hashSha512, Json::requireString(hashes, "sha512")
+                                                .and_then([](const auto& v) -> Result<QByteArray> { return QByteArray::fromHex(v.toLatin1()); }))
+
+            if (APPLICATION->settings()->get("CacheModpackFiles").toBool()) {
+                TRY_INTO(file.hashSha1, Json::requireString(hashes, "sha1")
+                                                .and_then([](const auto& v) -> Result<QByteArray> { return QByteArray::fromHex(v.toLatin1()); }))
+            }
 
             // Do not use requireUrl, which uses StrictMode, instead use QUrl's default TolerantMode
             // (as Modrinth seems to incorrectly handle spaces)
