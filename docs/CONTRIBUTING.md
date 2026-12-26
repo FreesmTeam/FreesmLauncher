@@ -2,7 +2,7 @@
 
 ## Foreword on AI usage
 
-Our team believes in **human contributions**. Any contribution - be it an issue report or a pull request - which is created by, documented by, or aided by AI/LLM usage will typically be **closed and locked without further discussion**.
+Our team believes in **human contributions**. Any contribution - be it an issue report or a pull request - which is created by, documented by, or aided by AI/LLM usage may be **closed and locked without further discussion**.
 
 ## Code style
 
