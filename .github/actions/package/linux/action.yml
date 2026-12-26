@@ -87,11 +87,13 @@ runs:
         docker run --rm \
           --user "$(id -u):$(id -g)" \
           -e HOME=/tmp \
+          -e LD_LIBRARY_PATH="$QT_ROOT_DIR/lib" \
           -e APPDIR="$INSTALL_APPIMAGE_DIR" \
           -e DESKTOP="$INSTALL_APPIMAGE_DIR/share/applications/org.freesmlauncher.FreesmLauncher.desktop" \
           -e ICON="$INSTALL_APPIMAGE_DIR/share/icons/hicolor/256x256/apps/org.freesmlauncher.FreesmLauncher.png" \
           -e QT_LOCATION="$QT_ROOT_DIR" \
           -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" \
+          -v "$QT_ROOT_DIR:$QT_ROOT_DIR" \
           -w "$GITHUB_WORKSPACE" \
           freesmlauncher-linux-deploy \
           deploy "$INSTALL_APPIMAGE_DIR" "$QT_PLUGIN_PATH" \
@@ -143,12 +145,14 @@ runs:
         docker run --rm \
           --user "$(id -u):$(id -g)" \
           -e HOME=/tmp \
+          -e LD_LIBRARY_PATH="$QT_ROOT_DIR/lib" \
           -e APPDIR="$INSTALL_PORTABLE_DIR" \
           -e DESKTOP="$INSTALL_PORTABLE_DIR/share/applications/org.freesmlauncher.FreesmLauncher.desktop" \
           -e ICON="$INSTALL_PORTABLE_DIR/share/icons/hicolor/256x256/apps/org.freesmlauncher.FreesmLauncher.png" \
           -e QT_LOCATION="$QT_ROOT_DIR" \
           -e STRACE_MODE=0 \
           -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" \
+          -v "$QT_ROOT_DIR:$QT_ROOT_DIR" \
           -w "$GITHUB_WORKSPACE" \
           freesmlauncher-linux-deploy \
           deploy "$INSTALL_PORTABLE_DIR" "$QT_PLUGIN_PATH" \
