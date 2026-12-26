@@ -82,6 +82,15 @@
 
 Для пользователей NixOS доступен [Flake](https://github.com/FreesmTeam/FreesmLauncher/tree/develop/nix).
 
+### Fedora (COPR)
+
+Freesm Launcher доступен в виде RPM-пакета в репозитории Fedora COPR:
+
+```bash
+sudo dnf copr enable @FreesmTeam/freesmlauncher
+sudo dnf install freesmlauncher
+```
+
 ### Нестабильные сборки
 
 Имейте в виду, что эти сборки могут содержать ошибки и быть нестабильными. Мы не рекомендуем использовать их в большинстве случаев.
