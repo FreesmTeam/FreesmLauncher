@@ -61,6 +61,10 @@ runs:
         # Used for the file paths of libraries
         echo "DEB_HOST_MULTIARCH=$(dpkg-architecture -q DEB_HOST_MULTIARCH)" >> "$GITHUB_ENV"
 
+    - name: Build Arch deployment image
+      shell: bash
+      run: docker build -t freesmlauncher-linux-deploy .github/actions/package/linux
+
     - name: Package AppImage
       shell: bash
       env:
@@ -80,26 +84,28 @@ runs:
           echo ":warning: Skipped code signing for Linux AppImage, as gpg key was not present." >> $GITHUB_STEP_SUMMARY
         fi
 
-        UBUNTU_LIB_PATH="/usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)/"
-        sharun lib4bin \
-          --hard-links \
-          --with-hooks \
-          --dst-dir "$INSTALL_APPIMAGE_DIR" \
-          "$INSTALL_APPIMAGE_DIR"/bin/* "$QT_PLUGIN_PATH"/*/*.so \
-          "$UBUNTU_LIB_PATH/libssl.so.3"  # I hate official qt builds
+        docker run --rm \
+          --user "$(id -u):$(id -g)" \
+          -e HOME=/tmp \
+          -e LD_LIBRARY_PATH="$QT_ROOT_DIR/lib" \
+          -e APPDIR="$INSTALL_APPIMAGE_DIR" \
+          -e DESKTOP="$INSTALL_APPIMAGE_DIR/share/applications/org.freesmlauncher.FreesmLauncher.desktop" \
+          -e ICON="$INSTALL_APPIMAGE_DIR/share/icons/hicolor/256x256/apps/org.freesmlauncher.FreesmLauncher.png" \
+          -e QT_LOCATION="$QT_ROOT_DIR" \
+          -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" \
+          -v "$QT_ROOT_DIR:$QT_ROOT_DIR" \
+          -w "$GITHUB_WORKSPACE" \
+          freesmlauncher-linux-deploy \
+          deploy "$INSTALL_APPIMAGE_DIR" "$QT_PLUGIN_PATH" \
+            /usr/lib/libssl.so.3  # I hate official qt builds
 
         cp ~/bin/AppImageUpdate.AppImage "$INSTALL_APPIMAGE_DIR"/bin/
         # FIXME(@getchoo): gamemode doesn't seem to be very portable with DBus. Find a way to make it work!
         find "$INSTALL_APPIMAGE_DIR" -name '*gamemode*' -exec rm {} +
 
-        #disable OpenGL and Vulkan launcher features until https://github.com/VHSgunzo/sharun/issues/35
-        echo "FREESMLAUNCHER_DISABLE_GLVULKAN=1" >> "$INSTALL_APPIMAGE_DIR"/.env
         #makes the launcher use portals for file picking
         echo "QT_QPA_PLATFORMTHEME=xdgdesktopportal" >> "$INSTALL_APPIMAGE_DIR"/.env
         ln -s org.freesmlauncher.FreesmLauncher.metainfo.xml "$INSTALL_APPIMAGE_DIR"/share/metainfo/org.freesmlauncher.FreesmLauncher.appdata.xml
-        ln -s share/applications/org.freesmlauncher.FreesmLauncher.desktop "$INSTALL_APPIMAGE_DIR"
-        ln -s share/icons/hicolor/256x256/apps/org.freesmlauncher.FreesmLauncher.png "$INSTALL_APPIMAGE_DIR"
-        mv "$INSTALL_APPIMAGE_DIR"/{sharun,AppRun}
         ls -la "$INSTALL_APPIMAGE_DIR"
 
         if [[ "${{ github.ref_type }}" == "tag" ]]; then
@@ -136,13 +142,21 @@ runs:
         cmake --install ${{ env.BUILD_DIR }} --config ${{ inputs.build-type }} --prefix ${{ env.INSTALL_PORTABLE_DIR }}
         cmake --install ${{ env.BUILD_DIR }} --config ${{ inputs.build-type }} --prefix ${{ env.INSTALL_PORTABLE_DIR }} --component portable
 
-        UBUNTU_LIB_PATH="/usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)/"
-        sharun lib4bin \
-          --with-hooks \
-          --hard-links \
-          --dst-dir "$INSTALL_PORTABLE_DIR" \
-          "$INSTALL_PORTABLE_DIR"/bin/* "$QT_PLUGIN_PATH"/*/*.so \
-          "$UBUNTU_LIB_PATH/libssl.so.3"  # I hate official qt builds
+        docker run --rm \
+          --user "$(id -u):$(id -g)" \
+          -e HOME=/tmp \
+          -e LD_LIBRARY_PATH="$QT_ROOT_DIR/lib" \
+          -e APPDIR="$INSTALL_PORTABLE_DIR" \
+          -e DESKTOP="$INSTALL_PORTABLE_DIR/share/applications/org.freesmlauncher.FreesmLauncher.desktop" \
+          -e ICON="$INSTALL_PORTABLE_DIR/share/icons/hicolor/256x256/apps/org.freesmlauncher.FreesmLauncher.png" \
+          -e QT_LOCATION="$QT_ROOT_DIR" \
+          -e STRACE_MODE=0 \
+          -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" \
+          -v "$QT_ROOT_DIR:$QT_ROOT_DIR" \
+          -w "$GITHUB_WORKSPACE" \
+          freesmlauncher-linux-deploy \
+          deploy "$INSTALL_PORTABLE_DIR" "$QT_PLUGIN_PATH" \
+            /usr/lib/libssl.so.3  # I hate official qt builds
 
         # FIXME(@getchoo): gamemode doesn't seem to be very portable with DBus. Find a way to make it work!
         find "$INSTALL_PORTABLE_DIR" -name '*gamemode*' -exec rm {} +
