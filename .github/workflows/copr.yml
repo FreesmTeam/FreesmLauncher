@@ -1,0 +1,89 @@
+name: Build Fedora package on COPR
+
+on:
+  release:
+    types: [ released ]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version to build (for example 3.1.0)"
+        required: true
+        type: string
+      project:
+        description: "COPR project in owner/project format (defaults to the COPR_PROJECT variable)"
+        required: false
+        type: string
+        default: ""
+
+permissions: { }
+
+concurrency:
+  group: copr-${{ github.event.release.tag_name || inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  copr:
+    name: Build RPM on COPR
+    runs-on: ubuntu-latest
+    container:
+      image: fedora:latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install build tools
+        run: |
+          dnf -y install --setopt=install_weak_deps=False rpm-build rpmdevtools copr-cli
+
+      - name: Resolve version and project
+        id: vars
+        env:
+          VERSION: ${{ github.event.release.tag_name || inputs.version }}
+          PROJECT_INPUT: ${{ inputs.project }}
+          PROJECT_VAR: ${{ vars.COPR_PROJECT }}
+        run: |
+          if [ -z "$VERSION" ]; then
+            echo "::error::No version given. Use the release tag or the workflow input."
+            exit 1
+          fi
+          project="${PROJECT_INPUT:-$PROJECT_VAR}"
+          if [ -z "$project" ]; then
+            echo "::error::Set the COPR_PROJECT repository variable or pass the project input."
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "project=$project" >> "$GITHUB_OUTPUT"
+
+      - name: Update spec version
+        env:
+          VERSION: ${{ steps.vars.outputs.version }}
+        run: |
+          sed -i -E "s/^Version:.*/Version:${VERSION}/" packaging/rpm/freesmlauncher.spec
+          grep -E '^Version:' packaging/rpm/freesmlauncher.spec
+
+      - name: Build SRPM
+        run: |
+          SPEC_DIR="$PWD/packaging/rpm"
+          spectool -g -R --define "_sourcedir $SPEC_DIR" "$SPEC_DIR/freesmlauncher.spec"
+          rpmbuild -bs \
+            --define "_sourcedir $SPEC_DIR" \
+            --define "_srcrpmdir $SPEC_DIR" \
+            "$SPEC_DIR/freesmlauncher.spec"
+
+      - name: Configure COPR credentials
+        env:
+          COPR_CONFIG: ${{ secrets.COPR_CONFIG }}
+        run: |
+          if [ -z "$COPR_CONFIG" ]; then
+            echo "::error::Set the COPR_CONFIG repository secret with the content of https://copr.fedorainfracloud.org/api/."
+            exit 1
+          fi
+          install -d -m 700 ~/.config
+          printf '%s\n' "$COPR_CONFIG" > ~/.config/copr
+          chmod 600 ~/.config/copr
+
+      - name: Submit SRPM to COPR
+        env:
+          PROJECT: ${{ steps.vars.outputs.project }}
+        run: copr-cli build --nowait "$PROJECT" packaging/rpm/freesmlauncher-*.src.rpm

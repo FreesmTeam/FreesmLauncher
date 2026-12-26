@@ -82,6 +82,15 @@ Download Freesm Launcher from our [official website](https://freesmlauncher.org/
 
 Freesm Launcher also has a [Flake](https://github.com/FreesmTeam/FreesmLauncher/tree/develop/nix) for NixOS users.
 
+### Fedora (COPR)
+
+Freesm Launcher is available as an RPM package from a Fedora COPR repository:
+
+```bash
+sudo dnf copr enable @FreesmTeam/freesmlauncher
+sudo dnf install freesmlauncher
+```
+
 ### Development builds
 
 Please understand that these builds are not intended for most users. There may be bugs and other instabilities. You have been warned.
