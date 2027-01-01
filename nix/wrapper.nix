@@ -22,6 +22,7 @@
   openal,
   pciutils,
   pipewire,
+  sdl3,
   udev,
   vulkan-loader,
   xrandr,
@@ -61,6 +62,7 @@ assert lib.assertMsg (
 
       glfw3-minecraft
       openal
+      sdl3
 
       alsa-lib
       libjack2
